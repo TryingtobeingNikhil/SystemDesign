@@ -1,0 +1,2094 @@
+{
+  "source": "https://systemdesign.io/",
+  "checked_utc": "2026-12-06T14:00:07.918860+00:00",
+  "catalog_metadata_source": "https://systemdesign.io/_next/static/chunks/app/page-1807bd05aa1aeeb5.js",
+  "scope": "Public catalog and question pages. Company claims are unverified source labels. Outbound URLs were extracted, not individually access-tested. Reference descriptors were shortened when needed. No on-site prose or solution bodies are mirrored.",
+  "summary": {
+    "pages_ok": 55,
+    "web_recommendation_pages": 55,
+    "firsthand_solution_pages": 0,
+    "followup_pages": 55,
+    "pages_without_links": [
+      26,
+      54
+    ],
+    "outbound_question_link_occurrences": 170,
+    "distinct_outbound_urls": 166,
+    "resource_hosts": {
+      "www.youtube.com": 52,
+      "leetcode.com": 21,
+      "medium.com": 14,
+      "www.hellointerview.com": 7,
+      "www.tryexponent.com": 5,
+      "systemdesignschool.io": 5,
+      "docs.google.com": 4,
+      "interviewing.io": 4,
+      "blog.algomaster.io": 3,
+      "www.reddit.com": 3,
+      "www.linkedin.com": 3,
+      "www.teamblind.com": 3,
+      "www.finalroundai.com": 3,
+      "static.googleusercontent.com": 2,
+      "hayksimonyan.substack.com": 2,
+      "bytebytego.com": 2,
+      "mecha-mind.medium.com": 2,
+      "serhatgiydiren.com": 2,
+      "dilipkumar.medium.com": 2,
+      "hackernoon.com": 2,
+      "designgurus.io": 1,
+      "ujjwalbhardwaj.me": 1,
+      "www.designgurus.io": 1,
+      "dev.to": 1,
+      "blog.bytebytego.com": 1,
+      "notes.stephenholiday.com": 1,
+      "www.educative.io": 1,
+      "youtube.com": 1,
+      "archive.is": 1,
+      "quanticdev.com": 1,
+      "github.com": 1,
+      "javascript.plainenglish.io": 1,
+      "chuan-zhang.medium.com": 1,
+      "xhinliang.medium.com": 1,
+      "tarunjain07.medium.com": 1,
+      "newsletter.pragmaticengineer.com": 1,
+      "systemdesign.one": 1,
+      "blog.interviewcamp.io": 1,
+      "www.allthingsdistributed.com": 1,
+      "blog.mapbox.com": 1,
+      "betterstack.com": 1,
+      "research.google": 1,
+      "harshsavasil.medium.com": 1,
+      "www.paytmmoney.com": 1,
+      "www.usenix.org": 1,
+      "www.geeksforgeeks.org": 1,
+      "engineering.fb.com": 1,
+      "newrelic.com": 1,
+      "web.cs.ucla.edu": 1
+    },
+    "displayed_difficulties": {
+      "Easy": 15,
+      "Medium": 14,
+      "Hard": 15,
+      "Very Hard": 11
+    },
+    "distinct_reference_company_labels": 64,
+    "distinct_reference_categories": 21,
+    "homepage_non_question_links": []
+  },
+  "extra_route_checks": [
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/robots.txt"
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 404,
+      "resolved_url": "https://systemdesign.io/sitemap.xml"
+    },
+    {
+      "path": "/sitemap_index.xml",
+      "status": 404,
+      "resolved_url": "https://systemdesign.io/sitemap_index.xml"
+    },
+    {
+      "path": "/blog",
+      "status": 404,
+      "resolved_url": "https://systemdesign.io/blog"
+    },
+    {
+      "path": "/articles",
+      "status": 404,
+      "resolved_url": "https://systemdesign.io/articles"
+    },
+    {
+      "path": "/solutions",
+      "status": 404,
+      "resolved_url": "https://systemdesign.io/solutions"
+    },
+    {
+      "path": "/resources",
+      "status": 404,
+      "resolved_url": "https://systemdesign.io/resources"
+    },
+    {
+      "path": "/guides",
+      "status": 404,
+      "resolved_url": "https://systemdesign.io/guides"
+    },
+    {
+      "path": "/learn",
+      "status": 404,
+      "resolved_url": "https://systemdesign.io/learn"
+    },
+    {
+      "path": "/pricing",
+      "status": 404,
+      "resolved_url": "https://systemdesign.io/pricing"
+    },
+    {
+      "path": "/rss.xml",
+      "status": 404,
+      "resolved_url": "https://systemdesign.io/rss.xml"
+    },
+    {
+      "path": "/feed.xml",
+      "status": 404,
+      "resolved_url": "https://systemdesign.io/feed.xml"
+    }
+  ],
+  "questions": [
+    {
+      "reference_row": 1,
+      "reference_slug": "design-url-shortening-service-like-tinyurl",
+      "reference_url": "https://systemdesign.io/question/design-url-shortening-service-like-tinyurl",
+      "reference_difficulty": "Easy",
+      "reference_company_claims": [
+        "Google",
+        "Facebook",
+        "Amazon",
+        "Microsoft",
+        "Hubspot",
+        "Revolut",
+        "Stripe",
+        "Confluent"
+      ],
+      "reference_categories": [
+        "API Design",
+        "Database Schema"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-url-shortening-service-like-tinyurl",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://medium.com/%40sandeep4.verma/system-design-scalable-url-shortener-service-like-tinyurl-106f30f23a82",
+          "reference_label": "Good overview"
+        },
+        {
+          "url": "http://designgurus.io/blog/url-shortening",
+          "reference_label": "Good solution"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=qSJAvd5Mgio",
+          "reference_label": "Neetcode solution"
+        },
+        {
+          "url": "https://blog.algomaster.io/p/design-a-url-shortener",
+          "reference_label": "Another solution"
+        }
+      ]
+    },
+    {
+      "reference_row": 2,
+      "reference_slug": "design-pastebin",
+      "reference_url": "https://systemdesign.io/question/design-pastebin",
+      "reference_difficulty": "Easy",
+      "reference_company_claims": [
+        "Amazon",
+        "Vanta",
+        "Nutanix"
+      ],
+      "reference_categories": [
+        "API Design",
+        "Database Schema"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-pastebin",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://medium.com/codex/designing-pastebin-77e6e86172eb",
+          "reference_label": "Good solution"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=V_yOcipUqUE",
+          "reference_label": "Good 20min video solution"
+        },
+        {
+          "url": "https://ujjwalbhardwaj.me/post/system-design-design-pastebin-text-storage-system",
+          "reference_label": "Alternate Solution"
+        }
+      ]
+    },
+    {
+      "reference_row": 3,
+      "reference_slug": "design-instagram",
+      "reference_url": "https://systemdesign.io/question/design-instagram",
+      "reference_difficulty": "Easy",
+      "reference_company_claims": [
+        "Facebook",
+        "Microsoft",
+        "Twitter",
+        "Amazon"
+      ],
+      "reference_categories": [
+        "Social Network",
+        "Database Schema",
+        "Frontend",
+        "API Design",
+        "Mobile"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-instagram",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://www.designgurus.io/course-play/grokking-the-system-design-interview/doc/designing-instagram",
+          "reference_label": "Good overview"
+        },
+        {
+          "url": "https://www.reddit.com/r/leetcode/comments/1dva2ng/rate_my_system_design_for_instagram/",
+          "reference_label": "Interesting discussion"
+        },
+        {
+          "url": "https://www.linkedin.com/pulse/instagram-system-design-blueprint-crack-faang-rocky-bhatia-w4jtc/",
+          "reference_label": "Good summary at the very end"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=S2y9_XYOZsg",
+          "reference_label": "Great video on social network design"
+        }
+      ]
+    },
+    {
+      "reference_row": 4,
+      "reference_slug": "design-dropbox-or-google-drive",
+      "reference_url": "https://systemdesign.io/question/design-dropbox-or-google-drive",
+      "reference_difficulty": "Medium",
+      "reference_company_claims": [
+        "Dropbox",
+        "Facebook",
+        "Google",
+        "Amazon",
+        "Microsoft",
+        "OCI"
+      ],
+      "reference_categories": [
+        "Database Schema",
+        "Database",
+        "Large Data"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-dropbox-or-google-drive",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://static.googleusercontent.com/media/research.google.com/en//archive/gfs-sosp2003.pdf",
+          "reference_label": "Paper: Google File System"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=_UZ1ngy-kOI",
+          "reference_label": "Solution from ex-Meta Engineer"
+        },
+        {
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/dropbox",
+          "reference_label": null
+        },
+        {
+          "url": "https://www.tryexponent.com/courses/system-design-interviews/design-dropbox",
+          "reference_label": "Mock Interview"
+        }
+      ]
+    },
+    {
+      "reference_row": 5,
+      "reference_slug": "design-facebook-messenger-or-whatsapp",
+      "reference_url": "https://systemdesign.io/question/design-facebook-messenger-or-whatsapp",
+      "reference_difficulty": "Medium",
+      "reference_company_claims": [
+        "Facebook",
+        "Uber",
+        "TikTok",
+        "Amazon",
+        "Google",
+        "LinkedIn",
+        "Snap"
+      ],
+      "reference_categories": [
+        "Database Schema",
+        "Frontend",
+        "Mobile"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-facebook-messenger-or-whatsapp",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://hayksimonyan.substack.com/p/system-design-interview-design-whatsapp",
+          "reference_label": "Good overview"
+        },
+        {
+          "url": "https://medium.com/%40m.romaniiuk/system-design-chat-application-1d6fbf21b372",
+          "reference_label": "Good solution"
+        },
+        {
+          "url": "https://medium.com/%40ishwarya1011.hidkimath/system-design-design-a-chat-system-e0056fb093d1",
+          "reference_label": "Real time chat"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=-3Ge8EooS3g",
+          "reference_label": "Great video"
+        }
+      ]
+    },
+    {
+      "reference_row": 6,
+      "reference_slug": "design-twitter-for-millions-of-users",
+      "reference_url": "https://systemdesign.io/question/design-twitter-for-millions-of-users",
+      "reference_difficulty": "Easy",
+      "reference_company_claims": [
+        "Uber",
+        "Coupang"
+      ],
+      "reference_categories": [
+        "Social Network",
+        "API Design",
+        "Database Schema"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-twitter-for-millions-of-users",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://hayksimonyan.substack.com/p/system-design-interview-design-twitter",
+          "reference_label": "Good overview"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=S2y9_XYOZsg",
+          "reference_label": "Great video on social network design"
+        },
+        {
+          "url": "https://dev.to/zeeshanali0704/designing-twitter-a-system-design-interview-question-221e",
+          "reference_label": "High level solution"
+        }
+      ]
+    },
+    {
+      "reference_row": 7,
+      "reference_slug": "design-youtube-or-netflix",
+      "reference_url": "https://systemdesign.io/question/design-youtube-or-netflix",
+      "reference_difficulty": "Medium",
+      "reference_company_claims": [
+        "Facebook",
+        "Amazon",
+        "Snowflake",
+        "Wealthfront",
+        "Netflix"
+      ],
+      "reference_categories": [
+        "Database Schema",
+        "Frontend",
+        "Video Streaming App",
+        "Mobile"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-youtube-or-netflix",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://bytebytego.com/courses/system-design-interview/design-youtube",
+          "reference_label": "High Level Overview"
+        },
+        {
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/youtube",
+          "reference_label": "Good solution"
+        }
+      ]
+    },
+    {
+      "reference_row": 8,
+      "reference_slug": "design-typeahead-suggestion-autocomplete",
+      "reference_url": "https://systemdesign.io/question/design-typeahead-suggestion-autocomplete",
+      "reference_difficulty": "Hard",
+      "reference_company_claims": [
+        "Facebook",
+        "Google",
+        "Expedia",
+        "Bloomberg",
+        "Pinterest",
+        "Apple"
+      ],
+      "reference_categories": [
+        "API Design"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-typeahead-suggestion-autocomplete",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://medium.com/double-pointer/system-design-interview-autocomplete-type-ahead-system-for-a-search-box-1ac968f9f121",
+          "reference_label": "Good overview"
+        },
+        {
+          "url": "https://systemdesignschool.io/problems/typeahead/solution",
+          "reference_label": "3 Approaches"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=MCKX3n4-UR4",
+          "reference_label": "Great explanation"
+        }
+      ]
+    },
+    {
+      "reference_row": 9,
+      "reference_slug": "design-an-api-rate-limiter",
+      "reference_url": "https://systemdesign.io/question/design-an-api-rate-limiter",
+      "reference_difficulty": "Hard",
+      "reference_company_claims": [
+        "Amazon",
+        "Atlassian",
+        "Uber",
+        "Patreon",
+        "Microsoft",
+        "Stripe",
+        "Headway",
+        "Reputation.com",
+        "Pinterest"
+      ],
+      "reference_categories": [
+        "API Backend",
+        "Backend Component"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-an-api-rate-limiter",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://www.tryexponent.com/blog/rate-limiter-system-design",
+          "reference_label": "Great article + mock interview video"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=VzW41m4USGs",
+          "reference_label": "Great solution by Google engineer"
+        },
+        {
+          "url": "https://blog.bytebytego.com/p/rate-limiting-fundamentals",
+          "reference_label": "Intro"
+        },
+        {
+          "url": "https://medium.com/geekculture/system-design-design-a-rate-limiter-81d200c9d392",
+          "reference_label": "Good article on algorithms"
+        },
+        {
+          "url": "https://leetcode.com/discuss/interview-question/system-design/1616482/System-Design%3A-Rate-Limiter",
+          "reference_label": "Leetcode discussion"
+        }
+      ]
+    },
+    {
+      "reference_row": 10,
+      "reference_slug": "design-a-metrics-logging-and-aggregation-system",
+      "reference_url": "https://systemdesign.io/question/design-a-metrics-logging-and-aggregation-system",
+      "reference_difficulty": "Very Hard",
+      "reference_company_claims": [
+        "Google",
+        "Facebook",
+        "Amazon",
+        "eBay",
+        "Datadog",
+        "Atlassian"
+      ],
+      "reference_categories": [
+        "Distributed Systems",
+        "Stream Processing",
+        "Analytics",
+        "Large Data"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-metrics-logging-and-aggregation-system",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://www.youtube.com/watch?v=p_q-n09B8KA",
+          "reference_label": "Detailed Solution from Google Engineer"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=_KoiMoZZ3C8",
+          "reference_label": "Good overview from Google Engineer"
+        },
+        {
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/ad-click-aggregator",
+          "reference_label": "Related - Ad Click Aggregation"
+        },
+        {
+          "url": "https://leetcode.com/discuss/interview-question/system-design/622704/Design-a-system-to-store-and-retrieve-logs-for-all-of-eBay",
+          "reference_label": "Leetcode Discussion"
+        }
+      ]
+    },
+    {
+      "reference_row": 11,
+      "reference_slug": "design-a-stream-processing-system-like-kafka",
+      "reference_url": "https://systemdesign.io/question/design-a-stream-processing-system-like-kafka",
+      "reference_difficulty": "Very Hard",
+      "reference_company_claims": [
+        "Amazon",
+        "Microsoft",
+        "Wise",
+        "Confluent"
+      ],
+      "reference_categories": [
+        "Distributed Systems",
+        "Stream Processing",
+        "Backend Component"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-stream-processing-system-like-kafka",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://notes.stephenholiday.com/Kafka.pdf",
+          "reference_label": "Read the original Kafka paper, but don't feel pressured to complete it"
+        },
+        {
+          "url": "https://medium.com/better-programming/system-design-series-apache-kafka-from-10-000-feet-9c95af56f18d",
+          "reference_label": "Great overview"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=DU8o-OTeoCc",
+          "reference_label": "Solution from Meta Engineer"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=HZklgPkboro",
+          "reference_label": "Good visualization"
+        }
+      ]
+    },
+    {
+      "reference_row": 12,
+      "reference_slug": "design-a-keyvalue-store",
+      "reference_url": "https://systemdesign.io/question/design-a-keyvalue-store",
+      "reference_difficulty": "Medium",
+      "reference_company_claims": [
+        "Apple",
+        "Google",
+        "Canva",
+        "Avalara",
+        "Rubrik",
+        "OpenDoor"
+      ],
+      "reference_categories": [
+        "Database",
+        "Distributed Systems",
+        "Backend Component"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-keyvalue-store",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://www.educative.io/courses/grokking-the-system-design-interview/design-of-a-key-value-store",
+          "reference_label": "Good high level solution"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=6fOoXT1HYxk",
+          "reference_label": "Mock Interview with Microsoft Engineer"
+        },
+        {
+          "url": "https://www.youtube.com/playlist?list=PL1MM4yIzUdPm2L_Lz8gRa_q6ZElgNoArH",
+          "reference_label": "Detailed Video Series on this"
+        }
+      ]
+    },
+    {
+      "reference_row": 13,
+      "reference_slug": "identify-k-most-shared-articles-in-time-windows",
+      "reference_url": "https://systemdesign.io/question/identify-k-most-shared-articles-in-time-windows",
+      "reference_difficulty": "Hard",
+      "reference_company_claims": [
+        "LinkedIn",
+        "Facebook",
+        "Twitter"
+      ],
+      "reference_categories": [
+        "Social Network"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/identify-k-most-shared-articles-in-time-windows",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://leetcode.com/discuss/interview-question/system-design/258398/design-top-shared-post-system-in-5mins1-hour1-day1-week",
+          "reference_label": "Leetcode discussion"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=S1DvEdR0iUo",
+          "reference_label": "Official Google Mock Interview"
+        },
+        {
+          "url": "https://mecha-mind.medium.com/system-design-top-k-trending-hashtags-4e12de5bb846",
+          "reference_label": "Great high level overview"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=1lfktgZ9Eeo",
+          "reference_label": "Solution from Meta Engineer"
+        },
+        {
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/top-k",
+          "reference_label": "Text solution"
+        }
+      ]
+    },
+    {
+      "reference_row": 14,
+      "reference_slug": "design-web-crawler",
+      "reference_url": "https://systemdesign.io/question/design-web-crawler",
+      "reference_difficulty": "Medium",
+      "reference_company_claims": [
+        "Amazon",
+        "Google",
+        "Facebook",
+        "Atlassian",
+        "Stripe",
+        "Snap"
+      ],
+      "reference_categories": [
+        "Backend Component",
+        "Distributed Systems"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-web-crawler",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/web-crawler",
+          "reference_label": "Good solution"
+        }
+      ]
+    },
+    {
+      "reference_row": 15,
+      "reference_slug": "design-facebooks-news-feed",
+      "reference_url": "https://systemdesign.io/question/design-facebooks-news-feed",
+      "reference_difficulty": "Medium",
+      "reference_company_claims": [
+        "Facebook"
+      ],
+      "reference_categories": [
+        "Social Network",
+        "Database Schema",
+        "Mobile"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-facebooks-news-feed",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-news-feed",
+          "reference_label": "Good solution"
+        }
+      ]
+    },
+    {
+      "reference_row": 16,
+      "reference_slug": "design-yelp-or-nearby-friends",
+      "reference_url": "https://systemdesign.io/question/design-yelp-or-nearby-friends",
+      "reference_difficulty": "Very Hard",
+      "reference_company_claims": [
+        "Amazon",
+        "Facebook",
+        "Google",
+        "Uber"
+      ],
+      "reference_categories": [
+        "Proximity Service",
+        "Database Schema",
+        "Mobile"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-yelp-or-nearby-friends",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://systemdesignschool.io/problems/yelp/solution",
+          "reference_label": "Good overview (available for free after login)"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=yz1jtze4qr8",
+          "reference_label": "Good video"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=M4lR_Va97cQ&t=884s",
+          "reference_label": "High level summary"
+        },
+        {
+          "url": "https://youtube.com/watch?v=LHuhvvlFxA0",
+          "reference_label": "To get a better intuition"
+        }
+      ]
+    },
+    {
+      "reference_row": 17,
+      "reference_slug": "system-to-collect-metrics-from-thousands-of-servers",
+      "reference_url": "https://systemdesign.io/question/system-to-collect-metrics-from-thousands-of-servers",
+      "reference_difficulty": "Hard",
+      "reference_company_claims": [
+        "Google",
+        "Datadog",
+        "Amazon",
+        "eBay",
+        "LinkedIn"
+      ],
+      "reference_categories": [
+        "Distributed Systems",
+        "Analytics",
+        "Monitoring",
+        "Large Data"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/system-to-collect-metrics-from-thousands-of-servers",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://systemdesignschool.io/problems/realtime-monitoring-system/solution",
+          "reference_label": "Good solution"
+        },
+        {
+          "url": "https://archive.is/Eezec",
+          "reference_label": "Nice article with overview"
+        }
+      ]
+    },
+    {
+      "reference_row": 18,
+      "reference_slug": "design-google-calendar",
+      "reference_url": "https://systemdesign.io/question/design-google-calendar",
+      "reference_difficulty": "Medium",
+      "reference_company_claims": [
+        "Google",
+        "LinkedIn"
+      ],
+      "reference_categories": [
+        "Database Schema",
+        "Frontend",
+        "API Design",
+        "Mobile"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-google-calendar",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://medium.com/%40astha2798/system-design-google-calendar-94894ddc9839",
+          "reference_label": "Good High Level Solution"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=POfW0UULcyA",
+          "reference_label": "Solution from FAANG Engineer"
+        },
+        {
+          "url": "https://leetcode.com/discuss/post/305654/system-design-google-calendar-by-kthtes-ttur/",
+          "reference_label": "Leetcode Discussion"
+        },
+        {
+          "url": "https://www.linkedin.com/pulse/tiny-system-design-google-calendar-like-app-recurring-rajesh-pillai/",
+          "reference_label": "Recurring Events"
+        }
+      ]
+    },
+    {
+      "reference_row": 19,
+      "reference_slug": "design-a-distributed-queue-like-rabbitmq",
+      "reference_url": "https://systemdesign.io/question/design-a-distributed-queue-like-rabbitmq",
+      "reference_difficulty": "Hard",
+      "reference_company_claims": [
+        "Amazon",
+        "Apple",
+        "Instacart"
+      ],
+      "reference_categories": [
+        "Distributed Systems",
+        "Backend Component"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-distributed-queue-like-rabbitmq",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://leetcode.com/discuss/interview-question/system-design/206134/Amazon-or-System-Design-or-Design-a-Distributed-Message-queue",
+          "reference_label": "Leetcode Discussion"
+        },
+        {
+          "url": "https://docs.google.com/document/d/1pOarvQbjzLd9tz5ZuxktyrYsZ41mbWba5_LUeFj65lI/edit?tab=t.0#heading=h.iq7ofd902vlf",
+          "reference_label": "Good detailed explanation"
+        },
+        {
+          "url": "https://www.tryexponent.com/blog/distributed-message-queue-system-design-mock-interview",
+          "reference_label": "Mock Interview"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=iJLL-KPqBpM",
+          "reference_label": "Detailed explanation video"
+        }
+      ]
+    },
+    {
+      "reference_row": 20,
+      "reference_slug": "design-google-analytics-dashboard-and-pipeline",
+      "reference_url": "https://systemdesign.io/question/design-google-analytics-dashboard-and-pipeline",
+      "reference_difficulty": "Hard",
+      "reference_company_claims": [
+        "Microsoft",
+        "Facebook",
+        "Qualtrics",
+        "Google"
+      ],
+      "reference_categories": [
+        "Analytics",
+        "Stream Processing",
+        "API Design"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-google-analytics-dashboard-and-pipeline",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://leetcode.com/discuss/interview-question/system-design/562404/system-designmicrosoft-real-time-analytics",
+          "reference_label": "Leetcode"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=kIcq1_pBQSY",
+          "reference_label": "Facebook EM's Mock Interview"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=8_5Gve7aNRk",
+          "reference_label": "Designing a Dashboard with Data with FAANG Engineer"
+        }
+      ]
+    },
+    {
+      "reference_row": 21,
+      "reference_slug": "design-a-system-for-sorting-large-data-sets",
+      "reference_url": "https://systemdesign.io/question/design-a-system-for-sorting-large-data-sets",
+      "reference_difficulty": "Easy",
+      "reference_company_claims": [
+        "Google",
+        "Microsoft"
+      ],
+      "reference_categories": [
+        "Distributed Systems",
+        "Large Data"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-system-for-sorting-large-data-sets",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://quanticdev.com/algorithms/distributed-computing/distributed-sorting/",
+          "reference_label": "Excellent solution"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=vgKjatRVtys",
+          "reference_label": "From the same author, a very detailed video"
+        },
+        {
+          "url": "https://leetcode.com/discuss/interview-question/4807845/Microsoft-Interview/",
+          "reference_label": "Leetcode"
+        }
+      ]
+    },
+    {
+      "reference_row": 22,
+      "reference_slug": "top-k-elements-app-store-rankings-amazon-bestsellers",
+      "reference_url": "https://systemdesign.io/question/top-k-elements-app-store-rankings-amazon-bestsellers",
+      "reference_difficulty": "Easy",
+      "reference_company_claims": [
+        "Amazon",
+        "Bloomberg",
+        "Facebook",
+        "Pinterest"
+      ],
+      "reference_categories": [
+        "eCommerce",
+        "Social Network",
+        "Analytics"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/top-k-elements-app-store-rankings-amazon-bestsellers",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://www.youtube.com/watch?v=1lfktgZ9Eeo",
+          "reference_label": "Solution from ex-Meta engineer"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=RvZbdYvrFeg",
+          "reference_label": "Solution from FAANG Engineer"
+        },
+        {
+          "url": "https://serhatgiydiren.com/system-design-interview-top-k-problem-heavy-hitters/",
+          "reference_label": "Very detailed solution from Microsoft engineer"
+        },
+        {
+          "url": "https://www.teamblind.com/post/Please-critique-my-system-design-for-Top-K-most-searched-terms-Cfrqhnhk",
+          "reference_label": "Solution on Blind"
+        }
+      ]
+    },
+    {
+      "reference_row": 23,
+      "reference_slug": "design-a-job-scheduler",
+      "reference_url": "https://systemdesign.io/question/design-a-job-scheduler",
+      "reference_difficulty": "Easy",
+      "reference_company_claims": [
+        "Google",
+        "Amazon",
+        "Microsoft",
+        "Doordash",
+        "Netflix",
+        "Atlassian"
+      ],
+      "reference_categories": [
+        "Backend Component",
+        "Threads"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-job-scheduler",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://leetcode.com/discuss/general-discussion/1082786/System-Design%3A-Designing-a-distributed-Job-Scheduler-or-Many-interesting-concepts-to-learn",
+          "reference_label": "Popular Leetcode Discussion"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=pzDwYHRzEnk",
+          "reference_label": "Solution from Google Engineer"
+        },
+        {
+          "url": "https://blog.algomaster.io/p/design-a-distributed-job-scheduler",
+          "reference_label": "High Level Overview"
+        },
+        {
+          "url": "https://interviewing.io/mocks/faang-system-design-job-scheduler",
+          "reference_label": "Mock Interview"
+        }
+      ]
+    },
+    {
+      "reference_row": 24,
+      "reference_slug": "design-a-notification-service-at-scale",
+      "reference_url": "https://systemdesign.io/question/design-a-notification-service-at-scale",
+      "reference_difficulty": "Hard",
+      "reference_company_claims": [
+        "Google",
+        "Pinterest",
+        "OCI",
+        "Stubhub",
+        "Amazon",
+        "Airbnb",
+        "Instacart"
+      ],
+      "reference_categories": [
+        "Backend Component",
+        "Large Data"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-notification-service-at-scale",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://blog.algomaster.io/p/design-a-scalable-notification-service",
+          "reference_label": "High level overview"
+        },
+        {
+          "url": "https://serhatgiydiren.com/system-design-interview-notification-service/",
+          "reference_label": "Good design by Microsoft engineer"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=bBTPZ9NdSk8",
+          "reference_label": "Nice detailed solution video"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=J-5JozlYIqI",
+          "reference_label": "Solution by Google Engineer"
+        }
+      ]
+    },
+    {
+      "reference_row": 25,
+      "reference_slug": "surge-pricing-system-uber",
+      "reference_url": "https://systemdesign.io/question/surge-pricing-system-uber",
+      "reference_difficulty": "Very Hard",
+      "reference_company_claims": [
+        "Uber",
+        "Lyft"
+      ],
+      "reference_categories": [
+        "Stream Processing",
+        "Ride Sharing App"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/surge-pricing-system-uber",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://docs.google.com/document/d/1uJpPuhO6vZK_VCxBYKbCJoQYrbFE9Ihrsfs919X8f40/edit?usp=sharing",
+          "reference_label": "Good overview"
+        },
+        {
+          "url": "https://docs.google.com/document/d/1hfUmr8SpBMCkEMlOeXl6Y-H85PMzq-zd07Isb1ltWZE/edit?usp=sharing",
+          "reference_label": "GPT Solution"
+        }
+      ]
+    },
+    {
+      "reference_row": 26,
+      "reference_slug": "netflix-limit-the-number-of-screens-each-user-can-watch",
+      "reference_url": "https://systemdesign.io/question/netflix-limit-the-number-of-screens-each-user-can-watch",
+      "reference_difficulty": "Hard",
+      "reference_company_claims": [
+        "Some FAANG"
+      ],
+      "reference_categories": [
+        "Video Streaming App"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/netflix-limit-the-number-of-screens-each-user-can-watch",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": []
+    },
+    {
+      "reference_row": 27,
+      "reference_slug": "design-eta-and-location-sharing-between-uber-driver-and-rider",
+      "reference_url": "https://systemdesign.io/question/design-eta-and-location-sharing-between-uber-driver-and-rider",
+      "reference_difficulty": "Very Hard",
+      "reference_company_claims": [
+        "Uber",
+        "Some FAANG"
+      ],
+      "reference_categories": [
+        "Ride Sharing App",
+        "Proximity Service"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-eta-and-location-sharing-between-uber-driver-and-rider",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://mecha-mind.medium.com/ml-system-design-eta-prediction-9dc8000fd86b",
+          "reference_label": "ETA for Uber Eats, related: https://mecha-mind.medium.com/ml-system-design-eta-prediction-9dc8000fd86b High level approach: https://www.finalroun"
+        },
+        {
+          "url": "https://www.finalroundai.com/interview-questions/google-maps-eta-compute",
+          "reference_label": "ETA for Uber Eats, related: https://mecha-mind.medium.com/ml-system-design-eta-prediction-9dc8000fd86b High level approach"
+        },
+        {
+          "url": "https://www.linkedin.com/pulse/building-live-location-tracking-app-best-practices-real-time-das-cuujc/",
+          "reference_label": "Links that are ok, but don't do justice for interviews: https://www.linkedin.com/pulse/building-live-location-tracking-app-best-practices-real-ti"
+        },
+        {
+          "url": "https://github.com/praveenkumardec89/location-tracking-system-design",
+          "reference_label": "Links that are ok, but don't do justice for interviews: https://www.linkedin.com/pulse/building-live-location-tracking-app-best-practices-real-ti"
+        }
+      ]
+    },
+    {
+      "reference_row": 28,
+      "reference_slug": "design-a-hotel-booking-system",
+      "reference_url": "https://systemdesign.io/question/design-a-hotel-booking-system",
+      "reference_difficulty": "Medium",
+      "reference_company_claims": [
+        "Amazon",
+        "Square",
+        "Booking.com"
+      ],
+      "reference_categories": [
+        "Database Schema",
+        "Frontend",
+        "eCommerce",
+        "API Design",
+        "Mobile"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-hotel-booking-system",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://www.youtube.com/watch?v=Ale7Fn921GQ",
+          "reference_label": "Solution from FAANG Engineer"
+        },
+        {
+          "url": "https://bytebytego.com/courses/system-design-interview/hotel-reservation-system",
+          "reference_label": "Hotel reservation"
+        },
+        {
+          "url": "https://javascript.plainenglish.io/how-to-design-a-hotel-booking-system-56ef18b6adfc",
+          "reference_label": "Good API and High Level Design"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=m67Mjbx6DMY",
+          "reference_label": "High Level Backend Design Video"
+        },
+        {
+          "url": "https://www.tryexponent.com/blog/design-a-hotel-booking-service-system-design-interview-question-answer",
+          "reference_label": "Mock Interview"
+        }
+      ]
+    },
+    {
+      "reference_row": 29,
+      "reference_slug": "design-an-ab-testing-system-like-optimizely",
+      "reference_url": "https://systemdesign.io/question/design-an-ab-testing-system-like-optimizely",
+      "reference_difficulty": "Hard",
+      "reference_company_claims": [
+        "Affirm",
+        "Some FAANG"
+      ],
+      "reference_categories": [
+        "Analytics"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-an-ab-testing-system-like-optimizely",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://chuan-zhang.medium.com/building-a-trustworthy-a-b-testing-platform-practical-guide-and-an-architecture-demonstration-332446724ba0",
+          "reference_label": "Good design"
+        },
+        {
+          "url": "https://xhinliang.medium.com/how-to-design-an-a-b-test-system-1450b06933f",
+          "reference_label": "High level overview"
+        },
+        {
+          "url": "https://medium.com/studocu-techblog/recipe-for-implementing-a-homemade-a-b-testing-engine-2e95c97c8020",
+          "reference_label": "Building a small homemade A/B test engine"
+        }
+      ]
+    },
+    {
+      "reference_row": 30,
+      "reference_slug": "design-a-price-alert-system-for-amazon-or-stock-prices",
+      "reference_url": "https://systemdesign.io/question/design-a-price-alert-system-for-amazon-or-stock-prices",
+      "reference_difficulty": "Easy",
+      "reference_company_claims": [
+        "Facebook",
+        "Bloomberg",
+        "Coinbase",
+        "Swyftx",
+        "Trade Republic"
+      ],
+      "reference_categories": [
+        "eCommerce"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-price-alert-system-for-amazon-or-stock-prices",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://leetcode.com/discuss/interview-question/system-design/5745135/Design-Stock-price-Notification-System",
+          "reference_label": "Leetcode Discussion"
+        },
+        {
+          "url": "https://dilipkumar.medium.com/price-drop-tracker-system-design-d2f9ed36a935",
+          "reference_label": "Good solutions"
+        },
+        {
+          "url": "https://www.tryexponent.com/questions/3371/design-amazon-price-tracker",
+          "reference_label": "Another solution"
+        }
+      ]
+    },
+    {
+      "reference_row": 31,
+      "reference_slug": "design-an-ioc-or-dependency-injection-framework",
+      "reference_url": "https://systemdesign.io/question/design-an-ioc-or-dependency-injection-framework",
+      "reference_difficulty": "Very Hard",
+      "reference_company_claims": [
+        "ADP",
+        "Some FAANG"
+      ],
+      "reference_categories": [
+        "Dev Tool"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-an-ioc-or-dependency-injection-framework",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://tarunjain07.medium.com/inversion-of-control-ioc-dependency-injection-di-9155a4151db9",
+          "reference_label": "Intro to concepts"
+        },
+        {
+          "url": "https://www.finalroundai.com/blog/dependency-injection-interview-questions",
+          "reference_label": "More info"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=ryI8CA7Dbx8",
+          "reference_label": "Video"
+        }
+      ]
+    },
+    {
+      "reference_row": 32,
+      "reference_slug": "design-a-credit-card-processing-system",
+      "reference_url": "https://systemdesign.io/question/design-a-credit-card-processing-system",
+      "reference_difficulty": "Very Hard",
+      "reference_company_claims": [
+        "Stripe",
+        "Paytm",
+        "Paypal",
+        "Databricks",
+        "Capital One"
+      ],
+      "reference_categories": [
+        "Fintech",
+        "API Design"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-credit-card-processing-system",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://newsletter.pragmaticengineer.com/p/designing-a-payment-system",
+          "reference_label": "Detailed solution"
+        },
+        {
+          "url": "https://hackernoon.com/system-design-interview-designing-payment-systems-follow-up-questions-and-probable-issues",
+          "reference_label": "Simpler solution"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=olfaBgJrUBI",
+          "reference_label": "Good video explanation"
+        }
+      ]
+    },
+    {
+      "reference_row": 33,
+      "reference_slug": "count-facebook-likes-especially-for-popular-users",
+      "reference_url": "https://systemdesign.io/question/count-facebook-likes-especially-for-popular-users",
+      "reference_difficulty": "Medium",
+      "reference_company_claims": [
+        "Facebook",
+        "Amazon",
+        "Twitter"
+      ],
+      "reference_categories": [
+        "Counter",
+        "Social Network"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/count-facebook-likes-especially-for-popular-users",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://www.teamblind.com/post/System-Design-Question-How-does-FBInsta-storeretrieve-likes-NZEcwqVp",
+          "reference_label": "Discussion on Blind"
+        },
+        {
+          "url": "https://systemdesign.one/distributed-counter-system-design/",
+          "reference_label": "Detailed Solution"
+        },
+        {
+          "url": "https://blog.interviewcamp.io/live-design-facebook-likes-distributed-counter",
+          "reference_label": "Video Solution"
+        }
+      ]
+    },
+    {
+      "reference_row": 34,
+      "reference_slug": "design-a-control-plane-for-a-distributed-database",
+      "reference_url": "https://systemdesign.io/question/design-a-control-plane-for-a-distributed-database",
+      "reference_difficulty": "Very Hard",
+      "reference_company_claims": [
+        "Netflix"
+      ],
+      "reference_categories": [
+        "Distributed Systems",
+        "Database"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-control-plane-for-a-distributed-database",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://www.youtube.com/watch?v=Ep1QW-wOmgc",
+          "reference_label": "Good to know what a control plane is. This video does a great job"
+        },
+        {
+          "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+          "reference_label": "DynamoDB Paper"
+        }
+      ]
+    },
+    {
+      "reference_row": 35,
+      "reference_slug": "design-a-user-login-and-authentication-system",
+      "reference_url": "https://systemdesign.io/question/design-a-user-login-and-authentication-system",
+      "reference_difficulty": "Medium",
+      "reference_company_claims": [
+        "Google",
+        "Visa",
+        "Gusto"
+      ],
+      "reference_categories": [
+        "Database Schema",
+        "eCommerce",
+        "Social Network",
+        "API Design"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-user-login-and-authentication-system",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://www.youtube.com/watch?v=uj_4vxm9u90",
+          "reference_label": "Great explanation"
+        },
+        {
+          "url": "https://hackernoon.com/designing-functional-authentication-and-authorization-systems",
+          "reference_label": "Good solution"
+        },
+        {
+          "url": "https://www.finalroundai.com/interview-questions/google-design-login-endpoint",
+          "reference_label": "Good summary"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=fyTxwIa-1U0",
+          "reference_label": "Explanation videos: https://www.youtube.com/watch?v=fyTxwIa-1U0 https://www.youtube.com/watch?v=zt8Cocdy15c"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=zt8Cocdy15c",
+          "reference_label": "Explanation videos: https://www.youtube.com/watch?v=fyTxwIa-1U0"
+        }
+      ]
+    },
+    {
+      "reference_row": 36,
+      "reference_slug": "design-a-weather-application",
+      "reference_url": "https://systemdesign.io/question/design-a-weather-application",
+      "reference_difficulty": "Easy",
+      "reference_company_claims": [
+        "Amazon",
+        "Chime",
+        "Facebook",
+        "Hubspot",
+        "Uber",
+        "Klaviyo"
+      ],
+      "reference_categories": [
+        "API Design",
+        "Database Schema",
+        "Frontend",
+        "Mobile"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-weather-application",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://leetcode.com/discuss/interview-question/system-design/1286344/system-design-design-weather-widget",
+          "reference_label": "Leetcode Discussion"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=sWNRuClDOo4&t=2s",
+          "reference_label": "Video explanation with sensors"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=PxL8W3WoK5k",
+          "reference_label": "Another explanation with sensors"
+        }
+      ]
+    },
+    {
+      "reference_row": 37,
+      "reference_slug": "create-a-document-management-system-like-wikipedia-or-notion",
+      "reference_url": "https://systemdesign.io/question/create-a-document-management-system-like-wikipedia-or-notion",
+      "reference_difficulty": "Easy",
+      "reference_company_claims": [
+        "Google",
+        "Flipkart",
+        "Notion",
+        "Amazon"
+      ],
+      "reference_categories": [
+        "Database Schema",
+        "API Design"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/create-a-document-management-system-like-wikipedia-or-notion",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://leetcode.com/discuss/interview-question/system-design/322448/Content-Management-System-Design",
+          "reference_label": "Leetcode Discussion"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=YCjVIDv0zQY",
+          "reference_label": "Solution from Google Engineer. This goes over live editing too, but this specific question is not about live editing"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=tsGarhpWOws",
+          "reference_label": "Detailed Frontend Design"
+        }
+      ]
+    },
+    {
+      "reference_row": 38,
+      "reference_slug": "build-a-marketplace-feature-for-facebook",
+      "reference_url": "https://systemdesign.io/question/build-a-marketplace-feature-for-facebook",
+      "reference_difficulty": "Easy",
+      "reference_company_claims": [
+        "Facebook",
+        "Roblox"
+      ],
+      "reference_categories": [
+        "Social Network",
+        "Database Schema",
+        "Frontend",
+        "API Design",
+        "Mobile"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/build-a-marketplace-feature-for-facebook",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://www.reddit.com/r/leetcode/comments/104wf74/system_design_cheatsheet_online_marketplace/",
+          "reference_label": "Cheat Sheet"
+        },
+        {
+          "url": "https://medium.com/%40bugfreeai/system-design-interview-practice-design-craigslist-c95ba0238f74",
+          "reference_label": "Craigslist Design"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=2N0TXrgB9AY",
+          "reference_label": "Mock Interview"
+        }
+      ]
+    },
+    {
+      "reference_row": 39,
+      "reference_slug": "design-a-system-to-monitor-the-health-of-a-cluster",
+      "reference_url": "https://systemdesign.io/question/design-a-system-to-monitor-the-health-of-a-cluster",
+      "reference_difficulty": "Medium",
+      "reference_company_claims": [
+        "Uber",
+        "Lacework",
+        "Amazon",
+        "Google"
+      ],
+      "reference_categories": [
+        "Distributed Systems",
+        "Backend Component",
+        "Monitoring"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-system-to-monitor-the-health-of-a-cluster",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://medium.com/%40ajingnv/system-design-a-server-health-monitoring-system-9bdd0066bb9c",
+          "reference_label": "Good starting point: Interview experience"
+        },
+        {
+          "url": "https://systemdesignschool.io/problems/realtime-monitoring-system/solution",
+          "reference_label": "Solution"
+        },
+        {
+          "url": "https://leetcode.com/discuss/interview-question/system-design/958919/System-Design-Interview-or-Service-Health-Monitoring-and-Alerting-Service",
+          "reference_label": "Leetcode Discussion"
+        }
+      ]
+    },
+    {
+      "reference_row": 40,
+      "reference_slug": "find-a-rider-for-uber-or-uber-eats",
+      "reference_url": "https://systemdesign.io/question/find-a-rider-for-uber-or-uber-eats",
+      "reference_difficulty": "Hard",
+      "reference_company_claims": [
+        "Facebook",
+        "Uber",
+        "Google",
+        "Microsoft"
+      ],
+      "reference_categories": [
+        "Ride Sharing App",
+        "Proximity Service"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/find-a-rider-for-uber-or-uber-eats",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://blog.mapbox.com/a-dive-into-spatial-search-algorithms-ebd0c5e39d2a",
+          "reference_label": "Excellent article on geospatial algorithms"
+        },
+        {
+          "url": "https://systemdesignschool.io/problems/yelp/solution",
+          "reference_label": "Good solution for Yelp, which applies here"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=M4lR_Va97cQ",
+          "reference_label": "Popular Video"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=atywHEArk1w",
+          "reference_label": "Mock Interview"
+        }
+      ]
+    },
+    {
+      "reference_row": 41,
+      "reference_slug": "design-a-distributed-tracing-system",
+      "reference_url": "https://systemdesign.io/question/design-a-distributed-tracing-system",
+      "reference_difficulty": "Very Hard",
+      "reference_company_claims": [
+        "Uber",
+        "Amazon"
+      ],
+      "reference_categories": [
+        "Monitoring",
+        "Distributed Systems",
+        "Backend Component"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-distributed-tracing-system",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://leetcode.com/discuss/interview-question/system-design/313117/Design-a-system-capable-of-tracking-bad-request-down-quickly",
+          "reference_label": "Leetcode Discussion"
+        },
+        {
+          "url": "https://betterstack.com/community/guides/observability/distributed-tracing/",
+          "reference_label": "Great intro to Tracing"
+        },
+        {
+          "url": "https://research.google/pubs/pub36356/",
+          "reference_label": "Dapper research paper"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=Jkhw_FSikX0",
+          "reference_label": "Solution from FAANG engineer"
+        }
+      ]
+    },
+    {
+      "reference_row": 42,
+      "reference_slug": "design-backend-to-distribute-6-million-burgers-in-one-hour",
+      "reference_url": "https://systemdesign.io/question/design-backend-to-distribute-6-million-burgers-in-one-hour",
+      "reference_difficulty": "Medium",
+      "reference_company_claims": [
+        "Google",
+        "Deliveroo"
+      ],
+      "reference_categories": [
+        "Distributed Systems",
+        "Counter",
+        "Large Data"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-backend-to-distribute-6-million-burgers-in-one-hour",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://interviewing.io/mocks/google-system-design-design-a-free-food-app",
+          "reference_label": "Mock Interview"
+        },
+        {
+          "url": "https://interviewing.io/questions/design-a-free-food-app",
+          "reference_label": "Another Mock Interview"
+        },
+        {
+          "url": "https://www.reddit.com/r/softwarearchitecture/comments/xlztzr/interview_systems_design_question_that_i_want/",
+          "reference_label": "Reddit discussion"
+        }
+      ]
+    },
+    {
+      "reference_row": 43,
+      "reference_slug": "design-a-file-downloader-library",
+      "reference_url": "https://systemdesign.io/question/design-a-file-downloader-library",
+      "reference_difficulty": "Hard",
+      "reference_company_claims": [
+        "Facebook"
+      ],
+      "reference_categories": [
+        "Mobile",
+        "Frontend",
+        "Backend Component",
+        "Threads"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-file-downloader-library",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://leetcode.com/discuss/interview-question/system-design/1587255/Facebook-System-Design",
+          "reference_label": "Leetcode Discussion"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=u520bdagKkU",
+          "reference_label": "Video Solution"
+        }
+      ]
+    },
+    {
+      "reference_row": 44,
+      "reference_slug": "design-a-system-to-view-latest-stock-prices",
+      "reference_url": "https://systemdesign.io/question/design-a-system-to-view-latest-stock-prices",
+      "reference_difficulty": "Easy",
+      "reference_company_claims": [
+        "Google",
+        "Bloomberg",
+        "Amazon"
+      ],
+      "reference_categories": [
+        "Fintech"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-system-to-view-latest-stock-prices",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://leetcode.com/discuss/interview-question/system-design/431712/Bloomberg-or-Design-a-system-to-give-prices-of-a-stock",
+          "reference_label": "Leetcode Discussion"
+        },
+        {
+          "url": "https://harshsavasil.medium.com/design-real-time-stock-price-feed-9e1fba0a1c4e",
+          "reference_label": "Detailed solution"
+        },
+        {
+          "url": "https://www.paytmmoney.com/blog/how-we-built-an-in-house-price-alerts-system/",
+          "reference_label": "Real case study"
+        }
+      ]
+    },
+    {
+      "reference_row": 45,
+      "reference_slug": "develop-a-photo-sharing-platform-like-flickr-or-google-photos",
+      "reference_url": "https://systemdesign.io/question/develop-a-photo-sharing-platform-like-flickr-or-google-photos",
+      "reference_difficulty": "Medium",
+      "reference_company_claims": [
+        "Google",
+        "Doordash",
+        "Amazon",
+        "Uber",
+        "Facebook"
+      ],
+      "reference_categories": [
+        "API Design",
+        "Database Schema",
+        "Frontend",
+        "Mobile"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/develop-a-photo-sharing-platform-like-flickr-or-google-photos",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://www.usenix.org/legacy/event/osdi10/tech/full_papers/Beaver.pdf",
+          "reference_label": "Must read: Facebook's Photo Storage Paper"
+        },
+        {
+          "url": "https://medium.com/%40bugfreeai/key-points-of-a-common-system-design-interview-question-photo-sharing-platform-91f52fa4bf05",
+          "reference_label": "High level approach"
+        },
+        {
+          "url": "https://www.geeksforgeeks.org/design-a-picture-sharing-system-system-design/",
+          "reference_label": "Solution"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=FUKGooQXih8",
+          "reference_label": "Frontend Solution Video"
+        },
+        {
+          "url": "https://interviewing.io/mocks/faang-system-design-photo-sharing-service",
+          "reference_label": "Mock Interview"
+        }
+      ]
+    },
+    {
+      "reference_row": 46,
+      "reference_slug": "design-an-oncall-escalation-system",
+      "reference_url": "https://systemdesign.io/question/design-an-oncall-escalation-system",
+      "reference_difficulty": "Medium",
+      "reference_company_claims": [
+        "Uber"
+      ],
+      "reference_categories": [
+        "Dev Tool",
+        "API Design"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-an-oncall-escalation-system",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://docs.google.com/document/d/1yngBZD2xNYfPRMIy1haQQcpSrZLUrIjErIM92d8mFiA/edit?usp=sharing",
+          "reference_label": "No solution available online. However, here are things to consider"
+        }
+      ]
+    },
+    {
+      "reference_row": 47,
+      "reference_slug": "design-and-implement-a-wire-transfer-api",
+      "reference_url": "https://systemdesign.io/question/design-and-implement-a-wire-transfer-api",
+      "reference_difficulty": "Hard",
+      "reference_company_claims": [
+        "Google",
+        "Capital One",
+        "Revolut"
+      ],
+      "reference_categories": [
+        "Fintech",
+        "API Design"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-and-implement-a-wire-transfer-api",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://leetcode.com/discuss/interview-question/1895724/google-first-phone-write-a-wiretransfer-api",
+          "reference_label": "Leetcode Discussion"
+        },
+        {
+          "url": "https://leetcode.com/discuss/post/651695/revolut-backend-engineer-london-sep-2019-ybf3/",
+          "reference_label": null
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=olfaBgJrUBI&t=365s",
+          "reference_label": "Video Solution"
+        }
+      ]
+    },
+    {
+      "reference_row": 48,
+      "reference_slug": "design-a-live-comments-feature-for-facebook",
+      "reference_url": "https://systemdesign.io/question/design-a-live-comments-feature-for-facebook",
+      "reference_difficulty": "Hard",
+      "reference_company_claims": [
+        "Facebook"
+      ],
+      "reference_categories": [
+        "Social Network",
+        "API Design",
+        "Frontend",
+        "Mobile"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-live-comments-feature-for-facebook",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-live-comments",
+          "reference_label": "Great Solution"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=LjLx0fCd1k8",
+          "reference_label": "Video Solution from Meta Engineer"
+        },
+        {
+          "url": "https://engineering.fb.com/2011/02/07/core-infra/live-commenting-behind-the-scenes/",
+          "reference_label": "FB Engineering Blog"
+        },
+        {
+          "url": "https://leetcode.com/discuss/post/583184/fbinstagram-live-comments-system-design-fqtzt/",
+          "reference_label": "Leetcode Discussion"
+        }
+      ]
+    },
+    {
+      "reference_row": 49,
+      "reference_slug": "design-a-feature-to-show-the-number-of-users-viewing-a-page",
+      "reference_url": "https://systemdesign.io/question/design-a-feature-to-show-the-number-of-users-viewing-a-page",
+      "reference_difficulty": "Easy",
+      "reference_company_claims": [
+        "Booking.com"
+      ],
+      "reference_categories": [
+        "Counter",
+        "Analytics"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-feature-to-show-the-number-of-users-viewing-a-page",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://medium.com/%40narasimha4789/from-zero-to-millions-designing-a-real-time-active-user-counter-system-a5d9545bd35e",
+          "reference_label": "One solution"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=TuKjdj9YXns",
+          "reference_label": "Related"
+        }
+      ]
+    },
+    {
+      "reference_row": 50,
+      "reference_slug": "design-facebook-likes-feature-with-live-updates",
+      "reference_url": "https://systemdesign.io/question/design-facebook-likes-feature-with-live-updates",
+      "reference_difficulty": "Easy",
+      "reference_company_claims": [
+        "Facebook",
+        "Coinbase"
+      ],
+      "reference_categories": [
+        "Social Network",
+        "Counter"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-facebook-likes-feature-with-live-updates",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://www.youtube.com/watch?v=T4bmFz-BSDk",
+          "reference_label": "Video Solution"
+        }
+      ]
+    },
+    {
+      "reference_row": 51,
+      "reference_slug": "create-a-system-to-migrate-large-data-to-google-cloud",
+      "reference_url": "https://systemdesign.io/question/create-a-system-to-migrate-large-data-to-google-cloud",
+      "reference_difficulty": "Very Hard",
+      "reference_company_claims": [
+        "Google",
+        "OCI"
+      ],
+      "reference_categories": [
+        "Distributed Systems",
+        "Large Data"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/create-a-system-to-migrate-large-data-to-google-cloud",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://newrelic.com/blog/best-practices/migrating-data-to-cloud-avoid-downtime-strategies",
+          "reference_label": "3 strategies"
+        },
+        {
+          "url": "https://leetcode.com/discuss/post/1733573/rubrik-file-transfer-interview-question-43hjl/",
+          "reference_label": "Related interview experience"
+        }
+      ]
+    },
+    {
+      "reference_row": 52,
+      "reference_slug": "design-a-distributed-botnet",
+      "reference_url": "https://systemdesign.io/question/design-a-distributed-botnet",
+      "reference_difficulty": "Hard",
+      "reference_company_claims": [
+        "Facebook",
+        "Lyft"
+      ],
+      "reference_categories": [
+        "Distributed Systems"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-distributed-botnet",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://static.googleusercontent.com/media/research.google.com/en//archive/mapreduce-osdi04.pdf",
+          "reference_label": "MapReduce Paper - which coordinates a cluster of machines to do a task"
+        },
+        {
+          "url": "https://leetcode.com/discuss/post/1375361/botnet-system-designfacebook-design-roun-jv0g/",
+          "reference_label": "Leetcode Discussion"
+        },
+        {
+          "url": "https://leetcode.com/discuss/post/850071/lyft-virtual-onsite-design-bots-to-downl-4v5q/",
+          "reference_label": null
+        },
+        {
+          "url": "https://www.teamblind.com/post/System-design-for-Botnet-5x0Mq34z",
+          "reference_label": "Blind"
+        }
+      ]
+    },
+    {
+      "reference_row": 53,
+      "reference_slug": "create-a-distributed-file-transfer-system-like-bittorrent",
+      "reference_url": "https://systemdesign.io/question/create-a-distributed-file-transfer-system-like-bittorrent",
+      "reference_difficulty": "Hard",
+      "reference_company_claims": [
+        "Google",
+        "Atlassian",
+        "Twitch"
+      ],
+      "reference_categories": [
+        "Distributed Systems",
+        "Large Data"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/create-a-distributed-file-transfer-system-like-bittorrent",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://web.cs.ucla.edu/classes/cs217/05BitTorrent.pdf",
+          "reference_label": "Great paper on this topic"
+        },
+        {
+          "url": "https://medium.com/@abhinavcv007/bittorrent-part-1-the-engineering-behind-the-bittorrent-protocol-04e70ee01d58",
+          "reference_label": "Article on this"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=6PWUCFmOQwQ",
+          "reference_label": "High Level Video Explanation"
+        }
+      ]
+    },
+    {
+      "reference_row": 54,
+      "reference_slug": "design-a-parts-compatibility-feature-for-ecommerce-site",
+      "reference_url": "https://systemdesign.io/question/design-a-parts-compatibility-feature-for-ecommerce-site",
+      "reference_difficulty": "Easy",
+      "reference_company_claims": [
+        "Some FAANG"
+      ],
+      "reference_categories": [
+        "eCommerce",
+        "Database Schema"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/design-a-parts-compatibility-feature-for-ecommerce-site",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": []
+    },
+    {
+      "reference_row": 55,
+      "reference_slug": "develop-ads-management-and-display-system-for-social-feed",
+      "reference_url": "https://systemdesign.io/question/develop-ads-management-and-display-system-for-social-feed",
+      "reference_difficulty": "Very Hard",
+      "reference_company_claims": [
+        "Facebook",
+        "Google",
+        "Amazon",
+        "Pinterest"
+      ],
+      "reference_categories": [
+        "Social Network",
+        "Database Schema",
+        "Frontend",
+        "API Design",
+        "Mobile"
+      ],
+      "status": 200,
+      "resolved_url": "https://systemdesign.io/question/develop-ads-management-and-display-system-for-social-feed",
+      "web_recommendations_visible": true,
+      "first_party_solution_visible": false,
+      "followups_visible": true,
+      "resources": [
+        {
+          "url": "https://www.youtube.com/watch?v=Zcv_899yqhI&t=2s",
+          "reference_label": "No good solution online. This video gives an overview"
+        },
+        {
+          "url": "https://dilipkumar.medium.com/facebook-instagram-ad-system-design-e828296ae84a",
+          "reference_label": "One solution"
+        }
+      ]
+    }
+  ]
+}
