@@ -31,6 +31,11 @@ export function Footer() {
       <Link to="/your-data">Your data and privacy</Link>
       <a href={site.repo}><Github size={14} /> Source and issues</a>
     </nav>
+    <p className="footer-credit">
+      <span>Made by <a href={site.creator.portfolio}>{site.creator.name}</a></span>
+      <span className="footer-credit-dot" aria-hidden="true">·</span>
+      <a href={site.creator.x}>{site.creator.handle} on X</a>
+    </p>
   </div></footer>;
 }
 

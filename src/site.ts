@@ -1,6 +1,12 @@
 export const site = {
   name: 'System Design Sketchbook',
   repo: 'https://github.com/TryingtobeingNikhil/SystemDesign',
+  creator: {
+    name: 'Nikhil Mourya',
+    portfolio: 'https://tryingtobenikhil.space',
+    handle: '@GonnabeNikhil',
+    x: 'https://x.com/GonnabeNikhil',
+  },
   description: 'A free, open-source sketchbook for system design practice. Pick a question, draw on a blank board or print a sheet, reveal follow-ups, then compare worked approaches.',
 };
 
