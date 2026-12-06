@@ -1,0 +1,120 @@
+import type { WorkedApproach } from '../schema';
+
+const approach: WorkedApproach = {
+  slug: 'feed-ads',
+  review: { status: 'checked', date: '2026-12-06', notes: 'Recomputed estimates: a $100/day campaign spends about $0.0012/s, which is one impression every few seconds at a $5 CPM, not a few per second, so that figure is corrected. Made dedupe state expire on event time so a lagging billing job cannot forget an impression ID, and stopped claiming stale frequency counts cost at most one extra impression.' },
+  framing: 'Ads combine three systems with different consistency needs: a control plane (campaigns, edited by people, strongly consistent), a serving path (choose ads in tens of milliseconds from in-memory state that is seconds stale), and a money path (events that must be counted exactly once). The question tests whether you keep them separate, bound the error that stale serving state causes for budgets and frequency caps, and make billing idempotent.',
+  assumptions: [
+    'Peak 200,000 ad requests per second; serving state can be a few seconds behind the control plane.',
+    'The ad index (5M ads with targeting, bids and creatives metadata) fits in memory on each ad server: a few GB.',
+    'A click prediction model is available as a low-latency scoring library or service.',
+    'An impression counts when the ad is at least 50% visible on screen for at least one second, reported by the client.',
+  ],
+  invariants: [
+    'Each impression or click is billed at most once, keyed by an impression ID minted when the ad was served.',
+    'A campaign is never billed beyond its daily budget; spend beyond it (at most 2%) is absorbed by the platform.',
+    'Only ads that passed review, are within schedule and belong to active campaigns are served, within the propagation delay of a few seconds.',
+    'Only events carrying a valid, unexpired, server-signed token are billable.',
+  ],
+  estimates: [
+    { quantity: 'Spend rate of a typical campaign', value: '$100/day ÷ 86,400 s ≈ $0.0012/s, about one impression every 4 seconds at a $5 CPM', decision: 'A central spend check per ad request would be millions of calls on hot counters for little value; use a pacing controller that updates a per-campaign serving rate every few seconds instead.' },
+    { quantity: 'Overspend window', value: '~10 s of propagation delay × serving rate', decision: 'For the 2% budget bound, pacing must slow campaigns as they approach the budget, and the stop signal must reach ad servers within seconds; tiny budgets use a stricter central check.' },
+    { quantity: 'Event volume', value: '300k impressions/s × ~200 B ≈ 60 MB/s at peak, at most ~5 TB/day', decision: 'Events go through a partitioned log; billing aggregation is a stream job keyed by impression ID for dedupe, then by campaign for spend.' },
+    { quantity: 'Frequency-cap reads', value: '200k requests/s, one per viewer', decision: 'Store all of a viewer\'s campaign counts under one key and read it once per request, not once per candidate.' },
+  ],
+  approaches: [
+    {
+      id: 'index-pacing-signed-events',
+      name: 'Replicated ad index, pacing controller, signed impression events',
+      stance: 'recommended',
+      summary: 'Campaign edits flow from a transactional store into an in-memory ad index on every ad server. Ad servers match targeting, apply frequency caps and pacing state, score and run the auction locally, and return ads with signed impression tokens. Clients report viewable impressions and clicks with the token; a stream job dedupes by impression ID, aggregates spend and frequency counts, and a pacing controller feeds serving rates back to ad servers.',
+      sketch: {
+        caption: 'Campaign edits are indexed into ad servers, which pick ads using pacing and frequency state; clients send signed impression beacons through a collector into an event log that aggregators dedupe into spend, caps and pacing.',
+        nodes: [
+          { id: 'advertiser', label: 'Advertiser', kind: 'client', col: 0, row: 0 },
+          { id: 'campaigns', label: 'Campaign store', kind: 'store', col: 1, row: 0 },
+          { id: 'indexer', label: 'Index builder', kind: 'worker', col: 2, row: 0 },
+          { id: 'app', label: 'App', kind: 'client', col: 0, row: 2 },
+          { id: 'feed', label: 'Feed service', kind: 'service', col: 1, row: 2 },
+          { id: 'adsrv', label: 'Ad servers', kind: 'service', col: 2, row: 2, accent: true, note: 'index + auction' },
+          { id: 'state', label: 'Pacing + caps', kind: 'cache', col: 3, row: 2, note: 'per campaign, per user' },
+          { id: 'collector', label: 'Event collector', kind: 'edge', col: 0, row: 4 },
+          { id: 'eventlog', label: 'Event log', kind: 'queue', col: 1, row: 4 },
+          { id: 'agg', label: 'Billing + pacing', kind: 'worker', col: 3, row: 4, accent: true },
+        ],
+        edges: [
+          { from: 'advertiser', to: 'campaigns', label: 'edit campaign', step: 1 },
+          { from: 'campaigns', to: 'indexer', label: 'changes', style: 'async', step: 2 },
+          { from: 'indexer', to: 'adsrv', label: 'index updates', style: 'async', step: 2 },
+          { from: 'app', to: 'feed', label: 'load feed', step: 3 },
+          { from: 'feed', to: 'adsrv', label: 'ad request', step: 3 },
+          { from: 'adsrv', to: 'state', label: 'caps, pacing', style: 'read', step: 4 },
+          { from: 'app', to: 'collector', label: 'signed beacon', step: 6 },
+          { from: 'collector', to: 'eventlog', label: 'append', style: 'async', step: 6 },
+          { from: 'eventlog', to: 'agg', label: 'consume', style: 'async', step: 7 },
+          { from: 'agg', to: 'state', label: 'spend', style: 'async', step: 8 },
+        ],
+      },
+      flow: [
+        { title: 'Advertiser edits a campaign', detail: 'Campaigns, ad sets, budgets, targeting and creatives live in a relational store with review status. Every change is a transaction and produces a change record.' },
+        { title: 'Build and ship the index', detail: 'An index builder consumes changes and publishes them to ad servers: a full snapshot every hour or so plus a stream of deltas (new ad approved, bid changed, campaign paused). Each ad server holds an inverted index from targeting attributes (country, age band, interest IDs) to eligible ads.' },
+        { title: 'Feed asks for ads', detail: 'When the feed service builds a page, it asks an ad server for 2 to 3 ads with viewer context: user ID, coarse location, device, and the viewer\'s targeting attributes from a profile cache.' },
+        { title: 'Filter by caps and pacing', detail: 'The ad server reads one key for the viewer (their impression counts per campaign today) and its locally cached pacing state (a serving probability or bid multiplier per campaign, refreshed every few seconds). It retrieves candidates from the index, drops those over frequency cap, out of budget or throttled by pacing.' },
+        { title: 'Score, auction, sign', detail: 'Remaining candidates (often a few hundred) are scored: predicted click rate × bid, adjusted by quality. The top ads win the slots; the price is computed by the auction rule (for example the minimum needed to keep the slot). Each returned ad carries a token signed by the ad server: impression ID, campaign, price, viewer, request time and expiry (for example 1 hour).' },
+        { title: 'Viewable impression and click beacons', detail: 'The app shows the ad and sends an impression beacon with the token once it has been at least 50% visible for one second; a click sends a click beacon with the same impression ID. Beacons are batched and retried by the client. The collector checks the signature and expiry and appends to an event log partitioned by impression ID.' },
+        { title: 'Dedupe and aggregate', detail: 'A stream job keeps a keyed state of seen (impression ID, event type) pairs until the token\'s expiry plus a margin, measured in event time rather than processing time, so a job that falls hours behind still remembers every ID it might see again. First occurrences go to billing: per-campaign spend is accumulated and written as idempotent minute buckets, capped at the remaining daily budget. Duplicates are dropped.' },
+        { title: 'Feed back pacing and caps', detail: 'Aggregators update each viewer\'s frequency counts and each campaign\'s spend. A pacing controller compares actual spend with a target curve for the day and sets each campaign\'s serving rate; when spend nears the budget it ramps down, and at the budget it sets a stop flag, pushed to ad servers within seconds.' },
+      ],
+      components: [
+        { name: 'Control plane store', choice: 'Relational database with transactions and review workflow', why: 'Advertiser edits are low volume and must be consistent and auditable; serving never reads it directly.' },
+        { name: 'Ad index', choice: 'In-memory inverted index on every ad server, built from snapshot plus deltas', why: 'Candidate retrieval in a few milliseconds with no network hop; staleness is bounded by delta propagation (seconds).' },
+        { name: 'Signed impression token', choice: 'HMAC-signed (impression ID, campaign, price, viewer, expiry) minted at serve time', why: 'Lets collectors reject forged or expired events without a lookup, carries the agreed price, and gives billing a natural idempotency key.' },
+        { name: 'Billing aggregation', choice: 'Stream job with keyed dedupe state on impression ID and idempotent per-minute spend buckets', why: 'Replays and client retries are normal; keyed state plus upserts make each event count exactly once in spend.' },
+        { name: 'Pacing controller', choice: 'Feedback loop per campaign updating a serving probability every few seconds against a target spend curve', why: 'Smooths spend over the day and bounds overspend without a synchronous budget check on every request.' },
+        { name: 'Frequency store', choice: 'One record per viewer holding today\'s counts per campaign', why: 'One read per ad request instead of one per candidate. Counts are a few seconds stale, so fast scrolling or event lag can push a campaign slightly past its cap; strict campaigns can increment optimistically at selection.' },
+      ],
+      failures: [
+        { scenario: 'Ad served and token issued, but the app never renders it', response: 'No beacon arrives, so nothing is billed. Pacing only counts billed spend, so the campaign is not penalized. Tokens expire after an hour, which also bounds how much late spend can appear.' },
+        { scenario: 'Aggregator crashes after updating spend but before committing its offset', response: 'On replay, the dedupe state (checkpointed with the offset) or the idempotent minute-bucket upserts make the reprocessed events no-ops. The impression ID is the key at every stage.' },
+        { scenario: 'Event log or collector falls behind at peak', response: 'Billing is delayed but not lost; collectors buffer and clients retry. Pacing sees stale spend, so the controller treats lag as risk: when lag exceeds a threshold it lowers serving rates for campaigns near their budget to protect the 2% bound.' },
+        { scenario: 'A burst of ad requests during a major event', response: 'Ad servers scale horizontally because state is local; under overload they cut candidate counts (score fewer ads) and the feed service returns the page without ads when the ad call exceeds its deadline. Ads never block the feed.' },
+      ],
+      winsWhen: 'Many campaigns with moderate budgets, strict serving latency, and a tolerance for small, bounded overspend absorbed by the platform.',
+      costs: 'Several pipelines to keep consistent (index, events, pacing), bounded overspend that the platform pays for, and frequency caps that can be slightly exceeded under lag.',
+    },
+    {
+      id: 'central-budget-reservation',
+      name: 'Central budget counters with reservations',
+      stance: 'alternative',
+      summary: 'Before returning an ad, the ad server atomically reserves its price from the campaign\'s remaining budget in a central counter store. Unused reservations are released when the token expires without an impression.',
+      flow: [
+        { title: 'Reserve', detail: 'For each winning ad, a conditional decrement on the campaign\'s remaining budget succeeds only if enough remains.' },
+        { title: 'Settle or release', detail: 'Impressions convert reservations into spend; expired tokens release them back to the budget.' },
+      ],
+      components: [
+        { name: 'Budget counters', choice: 'Strongly consistent counters per campaign, possibly split into sub-budgets per ad server', why: 'Guarantees no overspend at all.' },
+      ],
+      failures: [
+        { scenario: 'A large campaign wins thousands of slots per second', response: 'Its counter becomes a hot key; split the budget into chunks leased to ad servers, which reintroduces approximation.' },
+        { scenario: 'Counter store slow or unavailable', response: 'Ad selection either waits (breaking the latency budget) or serves without reservation (losing the guarantee).' },
+      ],
+      winsWhen: 'Budgets are tiny or contractually strict (zero overspend), or there are few, high-value campaigns where an extra network call per selected ad is affordable.',
+      costs: 'A network call on the serving path, hot counters for big spenders, and reserved-but-unused budget that sits idle until tokens expire.',
+    },
+  ],
+  followUpNotes: [
+    'Pacing: a controller compares spend so far with a target curve (often shaped by expected traffic through the day) and sets a serving probability or bid multiplier per campaign every few seconds. Ad servers apply it locally. Mention the feedback loop, and slowing down as spend nears the budget to stay within the 2% bound.',
+    'Charge on a viewable impression reported by the client with the signed token, not when the ad server selects the ad. Selection without a beacon costs nothing. Explain why the token carries the price (so billing does not depend on recomputing the auction) and why it expires.',
+    'Keep all of a viewer\'s per-campaign counts in one record and read it once per ad request, updated asynchronously from the impression stream. Stale by a few seconds, so a cap of 3 can occasionally become 4; if that is unacceptable for a campaign, the ad server can increment optimistically on selection.',
+    'The impression ID minted at serve time is the idempotency key: the stream job keeps dedupe state for the token lifetime and writes spend with idempotent upserts, checkpointed with its offsets. Expired tokens are rejected at the collector, which bounds how long dedupe state must be kept.',
+    'Pause is a control-plane write that becomes an index delta and reaches ad servers within seconds; until then a few ads may still be selected. Already-issued tokens for viewable impressions are still billable until they expire (or the platform chooses to waive them). Mention the same stop path is used for budget exhaustion.',
+  ],
+  pitfalls: [
+    'Charging when the ad is selected rather than when it is actually seen.',
+    'Checking a central budget counter synchronously for every candidate, which puts hot keys on the latency-critical path.',
+    'Counting events without an idempotency key, so retries and replays double bill.',
+    'Mixing the campaign control plane and the serving path in one database, so advertiser edits and reports slow down ad selection.',
+  ],
+};
+
+export default approach;

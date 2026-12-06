@@ -1,6 +1,8 @@
 node_modules/
 dist/
+dist-ssr/
 playwright-report/
 test-results/
 .DS_Store
 public/editor-assets/
+src/generated/

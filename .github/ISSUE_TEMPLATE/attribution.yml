@@ -1,0 +1,29 @@
+name: Company attribution
+description: Report a wrong company attribution or add public evidence that a company asked a question.
+labels: [content, attribution]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We only record a company when a public page says a candidate was asked the question there.
+        Product names, video titles, ex-employee mock interviews and "FAANG" labels are not evidence.
+  - type: input
+    id: page
+    attributes: { label: Question, description: "e.g. /questions/rate-limiter" }
+    validations: { required: true }
+  - type: input
+    id: company
+    attributes: { label: Company }
+    validations: { required: true }
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Request
+      options: [Add evidence (candidate report), Remove or correct an attribution]
+    validations: { required: true }
+  - type: input
+    id: evidence
+    attributes: { label: Evidence link, description: "A public post where the author says they were asked this, with a date if visible." }
+  - type: textarea
+    id: details
+    attributes: { label: Details }

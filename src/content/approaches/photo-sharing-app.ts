@@ -1,0 +1,123 @@
+import type { WorkedApproach } from '../schema';
+
+const approach: WorkedApproach = {
+  slug: 'photo-sharing-app',
+  review: { status: 'checked', date: '2026-12-06', notes: 'Recomputed every estimate (all consistent) and checked invariants against the flow. Fixed a lost-update race in the publish step (both paths now meet on one locked media row), a failure response that let posts go live before all sizes existed, and an unrealistic 1 MB multipart part size.' },
+  framing: 'Two pipelines meet here: a heavy byte pipeline (upload, resize, serve through a CDN) and a light metadata pipeline (post rows, follow edges, feed lists). The question tests whether you keep bytes off your application servers, publish a post only when its images exist, and pick a sensible fan-out strategy for a follow graph without over-engineering the celebrity case.',
+  assumptions: [
+    'Average about 580 posts per second (50M a day), peaking at 2,000 per second.',
+    'About 4 billion feed loads a day: roughly 46,000 per second on average and 150,000 at peak.',
+    'Most accounts have a few hundred followers; accounts above 100,000 followers are a tiny fraction of posters.',
+    'Reverse-chronological order is enough, and a feed may be a few seconds stale.',
+    'Photos are public to followers; private-account rules are a filter, not a separate system.',
+  ],
+  invariants: [
+    'A post never appears in any feed before all of its display sizes exist, so followers never see a broken image.',
+    'A retried publish creates at most one post (idempotency key scoped to the author).',
+    'Once an upload is acknowledged, the original bytes are durable in object storage.',
+    'A viewer does not see new feed entries from an account they have unfollowed.',
+  ],
+  estimates: [
+    { quantity: 'Upload ingest', value: '50M × 3 MB ≈ 150 TB/day ≈ 1.7 GB/s average', decision: 'Clients upload straight to object storage with pre-signed URLs; application servers never carry photo bytes.' },
+    { quantity: 'Feed inserts with fan-out on write', value: '50M posts × ~200 followers ≈ 10B inserts/day ≈ 115k/s', decision: 'Feed lists hold post IDs only (8 bytes each) in a sharded in-memory store, capped at a few hundred entries per user.' },
+    { quantity: 'Largest single fan-out', value: '80M followers at ~1M inserts/s cluster-wide ≈ 80 s', decision: 'Accounts above a follower threshold are not fanned out; their posts are merged at read time.' },
+    { quantity: 'Original storage per year', value: '150 TB × 365 ≈ 55 PB', decision: 'Move originals to a colder storage class after 30 days; feeds are served from the much smaller display sizes.' },
+  ],
+  approaches: [
+    {
+      id: 'direct-upload-push-feed',
+      name: 'Direct-to-storage upload, async resize, fan-out on write',
+      stance: 'recommended',
+      summary: 'The app uploads the original straight to object storage, workers produce display sizes, and the post goes live only when they are ready. Ready posts are pushed as IDs into followers\' cached feed lists, except for very large accounts whose posts are merged when a follower reads.',
+      sketch: {
+        caption: 'The app uploads bytes directly to object storage, resize workers create display sizes, then the published post is fanned out as IDs into follower feed lists that the API reads and hydrates.',
+        nodes: [
+          { id: 'app', label: 'Mobile app', kind: 'client', col: 0, row: 2 },
+          { id: 'cdn', label: 'CDN', kind: 'edge', col: 0, row: 0 },
+          { id: 'api', label: 'Post + feed API', kind: 'service', col: 1, row: 2 },
+          { id: 'blob', label: 'Photo storage', kind: 'blob', col: 1, row: 0, note: 'originals + sizes' },
+          { id: 'mq', label: 'Media queue', kind: 'queue', col: 2, row: 0 },
+          { id: 'resize', label: 'Resize workers', kind: 'worker', col: 2, row: 1, accent: true },
+          { id: 'posts', label: 'Post store', kind: 'store', col: 2, row: 2, note: 'outbox of ready posts' },
+          { id: 'fanout', label: 'Fan-out workers', kind: 'worker', col: 3, row: 2, accent: true },
+          { id: 'graph', label: 'Follow graph', kind: 'store', col: 4, row: 2 },
+          { id: 'feeds', label: 'Feed lists', kind: 'cache', col: 3, row: 4, note: 'post IDs per user' },
+        ],
+        edges: [
+          { from: 'app', to: 'api', label: 'upload session', step: 1 },
+          { from: 'app', to: 'blob', label: 'PUT parts', step: 2 },
+          { from: 'blob', to: 'mq', label: 'object created', style: 'async', step: 3 },
+          { from: 'mq', to: 'resize', style: 'async', step: 3 },
+          { from: 'resize', to: 'blob', label: 'write sizes', style: 'async', step: 4 },
+          { from: 'api', to: 'posts', label: 'create post', step: 5 },
+          { from: 'resize', to: 'posts', label: 'media ready', style: 'async', step: 5 },
+          { from: 'posts', to: 'fanout', label: 'post live', style: 'async', step: 6 },
+          { from: 'fanout', to: 'graph', label: 'followers', style: 'read', step: 6 },
+          { from: 'fanout', to: 'feeds', label: 'push IDs', style: 'async', step: 6 },
+          { from: 'api', to: 'feeds', label: 'read feed', style: 'read', step: 7 },
+          { from: 'app', to: 'cdn', label: 'image GET', style: 'read', step: 8 },
+          { from: 'cdn', to: 'blob', label: 'on miss', style: 'read', step: 8 },
+        ],
+      },
+      flow: [
+        { title: 'Start an upload session', detail: 'The app asks the API for an upload session. The API creates a media row (status uploading) and returns a media ID plus pre-signed multipart upload URLs scoped to that one object key.' },
+        { title: 'Upload bytes directly', detail: 'The app uploads parts (for example 5 MB each, a common minimum part size) straight to object storage. A dropped connection only loses the current part; the app lists the parts already stored and resumes from there.' },
+        { title: 'Trigger processing', detail: 'When the multipart upload completes, object storage emits an object-created event onto the media queue. The queue absorbs peaks so resize capacity can be sized for the average plus headroom.' },
+        { title: 'Resize and clean', detail: 'Workers decode the original, strip location metadata unless the user opted in, and write four sizes under deterministic keys (media ID plus size). Re-running the job overwrites the same keys, so redelivery is harmless.' },
+        { title: 'Publish the post', detail: 'The app calls create post with the media ID, caption and an idempotency key. The post row is inserted with a unique constraint on (author, idempotency key). The post becomes live when both the post row exists and the worker has marked the media ready. Both paths update the media row (kept in the author\'s partition) under a row lock or a conditional write: create post sets its post ID, the worker sets ready. The transaction that sees both set flips the post to live and writes an outbox row in the same commit, so two concurrent arrivals cannot both miss each other.' },
+        { title: 'Fan out the post ID', detail: 'A relay reads the outbox and hands live posts to fan-out workers. For authors under the threshold (about 100,000 followers), workers page through the follower list and prepend the post ID to each follower\'s feed list, trimming it to 500 entries. Larger authors are only recorded in a recent-posts list per author.' },
+        { title: 'Read the feed', detail: 'The API reads the viewer\'s feed list, merges in recent posts from the few large accounts they follow, drops authors the viewer no longer follows, and hydrates post metadata from a post cache in one batched read. Pagination uses the last post ID as a cursor.' },
+        { title: 'Load images', detail: 'Post metadata carries CDN URLs for each size. The app picks the size that fits the screen. The CDN serves popular images from edge caches and fetches from object storage on a miss.' },
+      ],
+      components: [
+        { name: 'Upload path', choice: 'Pre-signed multipart upload direct to object storage', why: 'Keeps 1.7 GB/s of photo bytes away from API servers and gives resumable uploads for free on flaky mobile networks.' },
+        { name: 'Media processing', choice: 'Queue plus stateless resize workers with idempotent output keys', why: 'Resizing is CPU-heavy and bursty; a queue decouples it from user requests, and deterministic keys make retries safe.' },
+        { name: 'Post store', choice: 'Partitioned by author ID, with a transactional outbox', why: 'Profile grids are range scans by author and time. The outbox guarantees that every post that goes live is eventually fanned out, even if a process dies right after the commit.' },
+        { name: 'Feed lists', choice: 'In-memory lists of post IDs per user, sharded by user ID, capped at 500', why: 'A feed read becomes one key lookup plus a batched hydrate. Storing IDs rather than whole posts keeps memory small and edits or deletes consistent.' },
+        { name: 'Large-account path', choice: 'No fan-out above ~100,000 followers; merge their recent posts on read', why: 'Bounds the worst-case fan-out job. Most users follow only a handful of large accounts, so the read-time merge is a few extra cached lookups.' },
+      ],
+      failures: [
+        { scenario: 'Upload completes but the app crashes before calling create post', response: 'The media row stays in uploaded state with no post. A lifecycle job deletes unreferenced uploads after 24 hours, and object storage lifecycle rules abort incomplete multipart uploads after a day.' },
+        { scenario: 'Post commits, then the process dies before fan-out starts', response: 'The outbox row was written in the same transaction as the status change, so the relay picks it up after restart. Fan-out is idempotent because prepending an ID that is already in the list is skipped.' },
+        { scenario: 'Evening peak: 3× normal posting rate floods the resize queue', response: 'Queue depth grows and posts take longer to go live; nothing is lost. Autoscale workers on queue age and give fresh uploads priority over backfill or reprocessing jobs. Posts still wait for all four sizes, so the cost of overload is delay, never a broken image.' },
+        { scenario: 'A feed-list shard is lost', response: 'Affected users get a feed rebuilt on demand: read their follow list, pull recent posts per followed author from the post store, merge, and repopulate. That is slow (hundreds of reads), so rebuilds are rate limited and the shard is replicated to make this rare.' },
+      ],
+      winsWhen: 'Feed reads vastly outnumber posts, most accounts have modest follower counts, and you want feed reads to be cheap and predictable.',
+      costs: 'Lots of small writes (around 115,000 feed inserts a second), memory for every active user\'s list, and extra logic for the large-account merge and for cleaning up after unfollows.',
+    },
+    {
+      id: 'pull-feed',
+      name: 'Fan-out on read (assemble the feed per request)',
+      stance: 'alternative',
+      summary: 'Do not maintain per-user feed lists. On each feed request, read the viewer\'s follow list, fetch recent post IDs for each followed author from a per-author cache, and merge them by time.',
+      flow: [
+        { title: 'Publish', detail: 'Post creation and media processing are the same as the recommended design, but going live only updates the author\'s recent-posts list.' },
+        { title: 'Assemble on read', detail: 'The feed API reads up to a few hundred followed authors\' recent-post lists in parallel, k-way merges them by timestamp, and returns the top page.' },
+      ],
+      components: [
+        { name: 'Per-author recent posts', choice: 'Cached list of the last 50 post IDs per author', why: 'Read many times by many followers, written once per post, so it caches well.' },
+      ],
+      failures: [
+        { scenario: 'A user follows 2,000 accounts', response: 'Each feed load reads 2,000 lists. Cap the merge to the most recently active authors or precompute for heavy followers.' },
+        { scenario: 'Feed load spike at peak', response: 'Read amplification (one feed load = hundreds of cache reads) multiplies the spike, so the cache tier must be sized for 150,000 × fan-in.' },
+      ],
+      winsWhen: 'The product is early, users follow few accounts, or posting volume is so high relative to feed opens that maintaining lists wastes work.',
+      costs: 'Every feed open does a scatter-gather across many authors, so tail latency depends on the slowest of hundreds of reads. Pagination deep into the feed is expensive.',
+    },
+  ],
+  followUpNotes: [
+    'Resumable multipart upload to object storage: the app keeps the media ID and upload ID, lists completed parts on reconnect, and only resends missing ones. Mention the cleanup of abandoned uploads and that the post is not created until the upload completes.',
+    'Sizes come from async workers triggered by an upload event. A strong answer keeps the post out of feeds until the sizes exist (post status flips when both post row and media-ready arrive) and shows the author their own post immediately using the local image on the phone.',
+    'Do the arithmetic: 80M inserts would take over a minute even at a million writes per second. Skip fan-out above a threshold and merge those authors\' recent posts at read time. Mention the deeper treatment belongs to the timeline question, so keep it brief here.',
+    'Filter at read time against the viewer\'s follow set so the change is immediate, then remove the stale IDs from the feed list lazily or with a background cleanup. Old posts already scrolled past are not worth chasing.',
+    'CDN with regional edge caches and long cache lifetimes, because image keys are immutable (a new edit gets a new key). Cost is egress and CDN fees; a viral image is cheap per view because it is a cache hit. Mention picking the smallest size that fits the screen.',
+  ],
+  pitfalls: [
+    'Sending photo bytes through the API servers, which then need enormous bandwidth and cannot resume uploads.',
+    'Making a follower\'s feed depend on resizing finishing synchronously inside the upload request.',
+    'Storing whole post objects in every follower\'s feed list, which multiplies memory and makes deletes and edits painful.',
+    'Spending the whole interview on the celebrity fan-out problem and never covering the media pipeline, which is what makes this question different from a text timeline.',
+  ],
+};
+
+export default approach;

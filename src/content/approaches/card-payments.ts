@@ -1,0 +1,123 @@
+import type { WorkedApproach } from '../schema';
+
+const approach: WorkedApproach = {
+  slug: 'card-payments',
+  review: { status: 'checked', date: '2026-12-06', notes: 'Verified idempotency, state machine, outbox, card-data scope and estimates. Hedged reversal and void-after-capture semantics as acquirer/network specific, added the captured <= authorized conditional update, made the timeout path store its idempotent response, fixed the outbox exactly-once wording, and numbered the sketch edges.' },
+  framing: 'Card processing is about correctness when the slowest, least reliable party (the network and issuing bank) sits in the middle of every request. The question tests a durable payment state machine, idempotency that holds under concurrent retries, what you do when you genuinely do not know whether money moved, how you shrink the zone that touches card numbers, and how daily settlement files become the final word.',
+  assumptions: [
+    'You connect to card networks through one or more acquiring banks; authorization is a real-time message, while capture is often submitted as a record in a clearing batch, depending on the acquirer.',
+    'Your acquirer supports authorization reversals (including timeout reversals) that reference the original authorization. Message formats, deadlines, and how quickly the issuer actually releases the cardholder\'s hold vary by acquirer, network and issuer, so a reversal is a request to release, not a guarantee of instant release.',
+    'Void means reversing an authorization that has not been captured. What cancelling a capture before the clearing cutoff means differs by acquirer, so this design never voids after capture and uses a refund instead.',
+    'Merchants retry on timeouts and network errors, sometimes aggressively and concurrently.',
+    'Settlement files are the authoritative record of what the acquirer will pay; your database must agree with them or explain why not.',
+  ],
+  invariants: [
+    'For a given (merchant, idempotency key), at most one operation executes and every retry returns the same result.',
+    'Captured amount never exceeds authorized amount, and refunded amount never exceeds captured amount.',
+    'Raw card numbers exist only inside the vault and the network gateway; every other component sees tokens.',
+    'Every state change of a payment is durably recorded before it is reported to the merchant, and writes exactly one outbox event, which is delivered at least once (consumers dedupe on the event id).',
+  ],
+  estimates: [
+    { quantity: 'Outstanding network calls at peak', value: '10,000 auth/s × ~1.5 s average ≈ 15,000 in flight', decision: 'The network gateway must be asynchronous (non-blocking I/O over a few multiplexed acquirer connections); a thread per request would need 15,000 threads.' },
+    { quantity: 'Payment records', value: '2,000/s × 86,400 ≈ 173M payments/day, several rows each', decision: 'Partition the payments database by payment id; keep about 90 days hot and archive older partitions to cheaper storage.' },
+    { quantity: 'Settlement volume', value: '50M lines per acquirer per day', decision: 'Reconcile as a batch merge-join of sorted files against an export of the day\'s records, not as 50M point lookups against the production database (which would take hours at a safe rate).' },
+    { quantity: 'Webhook deliveries', value: '~4 events per payment × 2,000/s ≈ 8,000/s', decision: 'Deliver from per-merchant queues so one slow or dead endpoint cannot delay everyone else\'s events.' },
+  ],
+  approaches: [
+    {
+      id: 'sync-auth-state-machine',
+      name: 'Synchronous authorization over a durable state machine',
+      stance: 'recommended',
+      summary: 'Card data goes from the checkout page straight to a token vault. The payments API records the idempotency key and an authorizing state before calling the network, then commits the result and an outbox event in one transaction. A network gateway inside the card-data zone detokenizes and talks to the acquirer, reversing authorizations that time out. Webhooks are delivered from the event log, and a daily batch reconciles settlement files.',
+      sketch: {
+        caption: 'The checkout page tokenizes cards in a vault; the payments API records intent and idempotency before the network gateway authorizes, commits results with an outbox event for webhooks, and a batch job reconciles settlement files.',
+        nodes: [
+          { id: 'browser', label: 'Checkout page', kind: 'client', col: 0, row: 0 },
+          { id: 'vault', label: 'Token vault', kind: 'service', col: 1, row: 0, accent: true, note: 'card-data zone' },
+          { id: 'gw', label: 'Network\ngateway', kind: 'service', col: 2, row: 0, note: 'card-data zone' },
+          { id: 'network', label: 'Acquirer /\nnetworks', kind: 'external', col: 3, row: 0 },
+          { id: 'merchant', label: 'Merchant\nserver', kind: 'client', col: 0, row: 2 },
+          { id: 'api', label: 'Payments API', kind: 'service', col: 1, row: 2 },
+          { id: 'db', label: 'Payments DB', kind: 'store', col: 2, row: 2, accent: true, note: 'state + idempotency' },
+          { id: 'events', label: 'Event log', kind: 'queue', col: 2, row: 3 },
+          { id: 'hooks', label: 'Webhook\nsender', kind: 'worker', col: 1, row: 3 },
+          { id: 'recon', label: 'Reconciliation', kind: 'worker', col: 3, row: 3 },
+        ],
+        edges: [
+          { from: 'browser', to: 'vault', label: 'card to token', step: 1 },
+          { from: 'merchant', to: 'api', label: 'authorize', step: 2 },
+          { from: 'api', to: 'db', label: 'key + intent', step: 3 },
+          { from: 'api', to: 'gw', label: 'auth by token', step: 4 },
+          { from: 'gw', to: 'vault', label: 'detokenize', step: 4, bend: 0.6 },
+          { from: 'gw', to: 'network', label: 'auth msg', step: 5 },
+          { from: 'db', to: 'events', label: 'outbox', style: 'async', step: 6 },
+          { from: 'events', to: 'hooks', label: 'deliver', style: 'async', step: 7 },
+          { from: 'hooks', to: 'merchant', label: 'signed POST', style: 'async', step: 7 },
+          { from: 'network', to: 'recon', label: 'daily file', style: 'async', step: 8 },
+          { from: 'recon', to: 'db', label: 'match', style: 'read', step: 8 },
+        ],
+      },
+      flow: [
+        { title: 'Tokenize on the checkout page', detail: 'The card form is served by you (hosted fields in an iframe), so the card number goes from the shopper\'s browser to the vault, which encrypts it with keys held in a hardware security module and returns a token. The merchant\'s page and servers only ever see the token.' },
+        { title: 'Merchant calls authorize', detail: 'POST /payments with token, amount, currency and an Idempotency-Key header. Capture, void and refund are similar calls on the payment, each with its own key.' },
+        { title: 'Record the key and the intent first', detail: 'In one transaction: insert the idempotency row (unique on merchant and key, with a hash of the request body and status in_progress) and the payment in state authorizing. If the key already exists: completed returns the stored response, in_progress returns 409 with retry-after, a different body hash returns 422.' },
+        { title: 'Send to the network gateway', detail: 'After the risk check allows it, the API sends the authorization with the token to the gateway. Inside the card-data zone the gateway detokenizes and builds the network message with a unique trace reference stored on the payment.' },
+        { title: 'Network round trip, then commit', detail: 'Approved or declined: in one transaction, move the payment to authorized or declined, store the network reference and auth code, mark the idempotency row completed with the response, and write an outbox event. No response by 10 s: move to unknown, mark the idempotency row completed with a retryable network error (so a retry with the same key gets that same answer), and answer the merchant. A recovery worker sends a reversal referencing the trace data, retried until the acquirer acknowledges it, then marks the payment failed. Captures and refunds use conditional updates in the payments DB, such as captured = captured + :amount WHERE state = authorized AND captured + :amount <= authorized, and refunded = refunded + :amount WHERE refunded + :amount <= captured; a zero-row update is rejected.' },
+        { title: 'Publish events from the outbox', detail: 'A relay reads committed outbox rows in order and appends them to an event log keyed by merchant, so every committed state change is published even if the API crashed right after commit.' },
+        { title: 'Deliver webhooks', detail: 'A sender per merchant partition POSTs each event with an HMAC signature and timestamp, retrying with exponential backoff for up to 3 days. Events carry an id and a per-payment sequence number; merchants can also list events since a cursor through the API.' },
+        { title: 'Reconcile settlement', detail: 'When the daily file arrives, a batch job sorts it by network reference and merge-joins it with the day\'s exported payment records. Every line is matched, or classified (missing on our side, missing on theirs, amount differs, state differs) into an exceptions queue. Merchant payouts are released only for matched, settled amounts.' },
+      ],
+      components: [
+        { name: 'Token vault', choice: 'Small isolated service with HSM-backed encryption, reachable only from the checkout form and the network gateway', why: 'Shrinks the audited card-data zone to two services. Everything else, including the payments API and databases, only stores tokens and last four digits.' },
+        { name: 'Payment state machine', choice: 'Explicit states (authorizing, authorized, unknown, captured, voided, refunded, failed) with conditional transitions in a transactional database', why: 'Writing authorizing before calling the network means a crash always leaves evidence that a call may have happened, which a recovery worker can resolve.' },
+        { name: 'Idempotency', choice: 'Key scoped to merchant, stored with request hash, status and response, in the same database transaction as the payment', why: 'Concurrent duplicates collide on the unique index instead of both calling the network, and a stored response makes retries return identical results.' },
+        { name: 'Network gateway', choice: 'Asynchronous I/O over persistent acquirer connections, with timeouts and reversal logic', why: 'Holds 15,000 calls in flight cheaply and centralizes the protocol, trace references and reversal rules.' },
+        { name: 'Events', choice: 'Transactional outbox, event log partitioned by merchant, per-merchant delivery with backoff', why: 'Events cannot be lost or invented relative to committed state, and one failing endpoint only delays its own queue.' },
+        { name: 'Reconciliation', choice: 'Daily batch merge-join plus an exceptions queue worked by people', why: 'Settlement files are the money truth. Batch processing handles 50M lines in minutes without loading production.' },
+      ],
+      failures: [
+        { scenario: 'Concurrent retry while the first authorize is still in flight', response: 'The retry finds the idempotency row in_progress and gets 409 with retry-after (or waits briefly for completion). It never sends a second authorization. Once the first finishes, retries get the stored response.' },
+        { scenario: 'API crashes after the network approved but before committing the result', response: 'The payment is stuck in authorizing with a trace reference. A recovery worker finds payments in authorizing older than the timeout and sends a reversal (or a status inquiry where the acquirer supports it), then marks them failed. The merchant\'s retry with the same key sees the final state.' },
+        { scenario: 'The network never answers', response: 'Treat it as unknown, not declined: send a reversal until acknowledged so the issuer can release any hold, report a retryable failure, and let reconciliation catch anything that slipped through. The merchant retries with a new key, which creates a new authorization; until the issuer processes the reversal, the shopper may briefly see two pending holds, which is why the reversal goes out immediately.' },
+        { scenario: 'Webhook endpoint down for hours', response: 'That merchant\'s queue backs up while others flow. Retries back off exponentially; events keep their sequence numbers so the merchant can order them, and the events list API lets the merchant catch up from their last cursor.' },
+        { scenario: 'Holiday peak at 5× average (overload)', response: 'Rate-limit per merchant to protect shared capacity, scale stateless API and gateway nodes ahead of known events, and keep enough acquirer connections. If the acquirer itself throttles, fail fast with a retryable error rather than queueing authorizations past the merchant\'s own timeout.' },
+      ],
+      winsWhen: 'Merchants need an answer during checkout (approved or declined) and network latency fits within an interactive request most of the time.',
+      costs: 'The API holds a request open for up to 10 seconds, timeouts create an awkward unknown state that needs reversals and recovery workers, and the card-data zone is a separately audited system to operate.',
+    },
+    {
+      id: 'async-auth',
+      name: 'Asynchronous authorization with webhooks',
+      stance: 'alternative',
+      summary: 'Authorize returns immediately with status processing after recording the intent. Workers call the network, and the result reaches the merchant through a webhook or by polling the payment.',
+      flow: [
+        { title: 'Accept', detail: 'Record idempotency key and payment as pending in one transaction and return 202 with the payment id.' },
+        { title: 'Process', detail: 'Workers pull pending payments, call the gateway, and commit results with outbox events, retrying or reversing on timeouts as before.' },
+        { title: 'Notify', detail: 'The merchant\'s checkout waits for the webhook or polls the payment status.' },
+      ],
+      components: [
+        { name: 'Work queue', choice: 'Pending payments consumed by gateway workers', why: 'Smooths bursts and isolates merchant connections from network latency.' },
+      ],
+      failures: [
+        { scenario: 'Queue backlog during a spike', response: 'Payments stay pending longer; merchants see processing and the shopper waits. Prioritize by age and shed new work once waits exceed what a shopper at checkout will tolerate (tens of seconds).' },
+      ],
+      winsWhen: 'Methods with long or multi-step confirmation (bank redirects, customer authentication challenges) or very bursty traffic where holding connections open is costly.',
+      costs: 'Every merchant integration must handle a pending state and webhooks or polling before showing the shopper a result, which makes checkout harder to build and slower to feel.',
+    },
+  ],
+  followUpNotes: [
+    'The idempotency row is inserted in the same transaction as the payment, unique on (merchant, key). The second request sees in_progress and gets 409 retry-later (or blocks briefly); it never reaches the network. After completion, retries get the stored response. Mention the request hash check for a reused key with a different body.',
+    'Maybe: the issuer may have approved and placed a hold. Move to unknown, send a reversal referencing the original trace data and retry it until acknowledged, report a retryable failure, and rely on reconciliation as the backstop. Note that reversal rules and how fast the hold disappears depend on the acquirer, network and issuer. Never treat a timeout as a decline and never silently retry the authorization with the same trace data unless the network defines that as safe.',
+    'Only the checkout form (posting directly to the vault), the vault, and the network gateway that detokenizes for outgoing messages. The API, databases, logs and webhooks hold tokens and last four digits. Discuss network segmentation, HSM-held keys, scrubbing logs, and why the hosted form keeps the merchant out of scope too.',
+    'Per-merchant queues with exponential backoff for a few days; one dead endpoint does not block others. Events carry an id (for dedupe) and a per-payment sequence; ordering across payments is not guaranteed. The merchant catches up by listing events since a cursor, and verifies signatures and timestamps to reject replays.',
+    'The batch merge-join classifies each line; this one is "captured on their side, voided on ours". Likely causes: a void accepted after the capture had already gone out in the clearing batch (the state machine should have required a refund), or a reversal that never reached the acquirer. How a late cancellation is treated varies by acquirer, which is why the file, not your database, decides. Resolution goes to an exceptions queue: refund or adjust, fix the state, and hold the merchant payout until resolved. Track exception rates per acquirer.',
+  ],
+  pitfalls: [
+    'Calling the network first and writing to the database afterwards, so a crash leaves a real authorization with no record of it.',
+    'Treating a network timeout as a decline and letting the merchant retry, which can leave the customer with two holds.',
+    'Checking idempotency with a read before the write, so two concurrent retries both pass the check.',
+    'Letting raw card numbers into application logs, analytics events or the main database, which pulls everything into the audit scope.',
+  ],
+};
+
+export default approach;
