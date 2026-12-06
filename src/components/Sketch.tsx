@@ -16,8 +16,9 @@ const CELL_H = 138;
 const NODE_W = 142;
 const NODE_H = 56;
 const PAD = 26;
-const INK = '#35392d';
-const ACCENT = '#aa4927';
+const INK = 'var(--diagram-ink)';
+const ACCENT = 'var(--diagram-accent)';
+const READ = 'var(--diagram-read)';
 
 function seeded(seed: string) {
   let h = 2166136261;
@@ -57,14 +58,14 @@ function Node({ node, hidden = false, focus = false, mark, annotation }: { node:
   const { x: cx, y: cy } = center(node);
   const x = cx - NODE_W / 2;
   const y = cy - NODE_H / 2;
-  const fill = mark === 'fail' ? '#f3cdbf' : mark === 'warn' ? '#fbe3a6' : mark === 'ok' ? '#dbe7cf' : focus || node.accent ? '#ffdfad' : node.kind === 'cache' ? '#e9eadc' : node.kind === 'edge' ? '#efe7d6' : '#fffaf0';
+  const fill = mark ? `var(--diagram-${mark})` : focus || node.accent ? 'var(--diagram-focus)' : node.kind === 'cache' ? 'var(--diagram-cache)' : node.kind === 'edge' ? 'var(--diagram-edge)' : 'var(--diagram-node)';
   const lines = wrap(node.label);
   const text = <text x={cx} y={cy - (lines.length - 1) * 8 + 6} textAnchor="middle" className="sketch-label" fill={INK}>
     {lines.map((line, i) => <tspan key={i} x={cx} dy={i ? 17 : 0}>{line}</tspan>)}
   </text>;
   const noteY = cy + NODE_H / 2 + (node.kind === 'store' ? 27 : 16);
   const note = node.note ? <g>
-    <rect x={r(cx - node.note.length * 3.4 - 4)} y={noteY - 10} width={r(node.note.length * 6.8 + 8)} height={14} rx={3} fill="#fcf8ed" fillOpacity={0.92} stroke="none" />
+    <rect x={r(cx - node.note.length * 3.4 - 4)} y={noteY - 10} width={r(node.note.length * 6.8 + 8)} height={14} rx={3} fill="var(--diagram-paper)" fillOpacity={0.92} stroke="none" />
     <text x={cx} y={noteY} textAnchor="middle" className="sketch-note">{node.note}</text>
   </g> : null;
   let shape;
@@ -102,7 +103,7 @@ function Node({ node, hidden = false, focus = false, mark, annotation }: { node:
       shape = <rect x={x} y={y} width={NODE_W} height={NODE_H} rx={13} fill={fill} transform={`rotate(${r((rand() - 0.5) * 2.2)} ${cx} ${cy})`} />;
       break;
     case 'external':
-      shape = <path d={wobblyRect(x, y, NODE_W, NODE_H, rand)} fill="#fbf7ee" strokeDasharray="5 5" />;
+      shape = <path d={wobblyRect(x, y, NODE_W, NODE_H, rand)} fill="var(--subtle)" strokeDasharray="5 5" />;
       break;
     case 'note':
       return <g className={`sketch-node${hidden ? ' is-hidden' : ''}`} data-kind="note" aria-hidden={hidden || undefined}>
@@ -115,7 +116,7 @@ function Node({ node, hidden = false, focus = false, mark, annotation }: { node:
   }
   const markGlyph = mark === 'fail' ? <path d={`M${x + NODE_W - 16} ${y - 10}l14 14m0 -14l-14 14`} stroke={ACCENT} strokeWidth={2.6} />
     : mark === 'warn' ? <text x={x + NODE_W - 8} y={y + 2} className="sketch-annotation" textAnchor="middle">!</text>
-    : mark === 'ok' ? <path d={`M${x + NODE_W - 18} ${y - 2}l5 6 10 -12`} stroke="#4f6a52" strokeWidth={2.4} /> : null;
+    : mark === 'ok' ? <path d={`M${x + NODE_W - 18} ${y - 2}l5 6 10 -12`} stroke={READ} strokeWidth={2.4} /> : null;
   const annotationText = annotation ? <text x={cx} y={y - 12} textAnchor="middle" className="sketch-annotation" transform={`rotate(-3 ${cx} ${y - 12})`}>{annotation}</text> : null;
   return <g className={`sketch-node${hidden ? ' is-hidden' : ''}${focus ? ' is-focus' : ''}`} data-kind={node.kind} data-node={node.id} aria-hidden={hidden || undefined}>{shape}{text}{note}{markGlyph}{annotationText}</g>;
 }
@@ -160,7 +161,7 @@ function Packets({ keys, edges, nodes }: { keys: string[]; edges: SketchEdge[]; 
       if (!edge || !nodes.has(edge.from) || !nodes.has(edge.to)) return null;
       const begin = `${(i * dur).toFixed(2)}s`;
       const last = i === keys.length - 1;
-      return <circle key={key + i} r={6.5} fill={ACCENT} stroke="#fff" strokeWidth={2} opacity={0} className="packet">
+      return <circle key={key + i} r={6.5} fill={ACCENT} stroke="var(--diagram-paper)" strokeWidth={2} opacity={0} className="packet">
         <set attributeName="opacity" to="1" begin={begin} />
         <animateMotion begin={begin} dur={`${dur}s`} fill="freeze" path={edgePath(edge, nodes)} />
         {!last && <set attributeName="opacity" to="0" begin={`${((i + 1) * dur).toFixed(2)}s`} />}
@@ -176,7 +177,7 @@ function Edge({ edge, nodes, markerId, hidden = false, active = false }: { edge:
     x: (1 - t) ** 2 * p0.x + 2 * (1 - t) * t * c.x + t ** 2 * p2.x,
     y: (1 - t) ** 2 * p0.y + 2 * (1 - t) * t * c.y + t ** 2 * p2.y,
   });
-  const color = active ? ACCENT : edge.style === 'read' ? '#4f6a52' : INK;
+  const color = active ? ACCENT : edge.style === 'read' ? READ : INK;
   const dash = edge.style === 'async' ? '6 6' : edge.style === 'read' ? '2 5' : undefined;
   const mid = at(0.5);
   const label = edge.label ?? '';
@@ -191,12 +192,12 @@ function Edge({ edge, nodes, markerId, hidden = false, active = false }: { edge:
   return <g className={`sketch-edge${hidden ? ' is-hidden' : ''}${active ? ' is-active' : ''}`} data-style={edge.style ?? 'sync'} data-edge={edgeKey(edge)} aria-hidden={hidden || undefined}>
     <path d={edgePath(edge, nodes)} stroke={color} strokeWidth={active ? 2.6 : undefined} fill="none" strokeDasharray={dash} markerEnd={`url(#${markerId}-${active ? 'active' : edge.style === 'read' ? 'read' : 'ink'})`} />
     {label && <g>
-      <rect x={r(bx)} y={r(ly - 12.5)} width={r(width)} height={17} rx={4} fill="#fcf8ed" fillOpacity={0.92} stroke="none" />
+      <rect x={r(bx)} y={r(ly - 12.5)} width={r(width)} height={17} rx={4} fill="var(--diagram-paper)" fillOpacity={0.92} stroke="none" />
       <text x={r(lx)} y={r(ly)} textAnchor={anchor} className="sketch-edge-label" fill={color}>{label}</text>
     </g>}
     {hasStep && <g>
       <circle cx={r(mid.x)} cy={r(mid.y)} r={9.5} fill={ACCENT} stroke="none" />
-      <text x={r(mid.x)} y={r(mid.y + 4)} textAnchor="middle" className="sketch-step" fill="#fff">{edge.step}</text>
+      <text x={r(mid.x)} y={r(mid.y + 4)} textAnchor="middle" className="sketch-step" fill="var(--on-accent)">{edge.step}</text>
     </g>}
   </g>;
 }
@@ -220,7 +221,7 @@ export function Sketch({ spec, figure, compact = false, state, animate = false, 
     <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={spec.caption} fill="none" stroke={INK} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" style={{ maxWidth: `${width * 1.15}px` }}>
       <defs>
         {(['ink', 'read', 'active'] as const).map((kind) => <marker key={kind} id={`${markerId}-${kind}`} markerWidth="9" markerHeight="9" refX="6.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
-          <path d="M1 1L7 4.5 1 8" fill="none" stroke={kind === 'read' ? '#4f6a52' : kind === 'active' ? ACCENT : INK} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M1 1L7 4.5 1 8" fill="none" stroke={kind === 'read' ? READ : kind === 'active' ? ACCENT : INK} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </marker>)}
       </defs>
       {spec.edges.map((edge, i) => <Edge key={i} edge={edge} nodes={nodes} markerId={markerId} hidden={!edgeVisible(edge)} active={motion.includes(edgeKey(edge))} />)}

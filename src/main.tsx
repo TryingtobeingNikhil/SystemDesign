@@ -1,8 +1,12 @@
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from './App';
+import { startAppearance } from './appearance';
 import { preload } from './data/load';
 import { href } from './router';
 import './styles.css';
+
+const stopAppearance = startAppearance();
+import.meta.hot?.dispose(stopAppearance);
 
 // Editor assets are served locally, including when the site lives on a project subpath.
 Object.assign(window, { EXCALIDRAW_ASSET_PATH: new URL(`${import.meta.env.BASE_URL}editor-assets/`, document.baseURI).href });

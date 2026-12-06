@@ -1,6 +1,7 @@
 import { Excalidraw, serializeAsJSON } from '@excalidraw/excalidraw';
 import type { ExcalidrawImperativeAPI, ExcalidrawInitialDataState, ExcalidrawProps } from '@excalidraw/excalidraw/types';
 import { useEffect, useRef, useState } from 'react';
+import { useTheme } from './appearance';
 import '@excalidraw/excalidraw/index.css';
 
 type Scene = Parameters<NonNullable<ExcalidrawProps['onChange']>>;
@@ -30,6 +31,7 @@ export default function SketchBoard({ attemptKey, initialScene, onSave, onStatus
   onStatus: (status: string) => void;
   handle?: (h: BoardHandle | null) => void;
 }) {
+  const theme = useTheme();
   const [initial] = useState(() => readScene(initialScene));
   const editor = useRef<ExcalidrawImperativeAPI | null>(null);
   const pending = useRef<Scene | null>(null);
@@ -77,7 +79,7 @@ export default function SketchBoard({ attemptKey, initialScene, onSave, onStatus
     };
   }, [attemptKey]);
 
-  return <div className="editor"><Excalidraw initialData={initial.scene} excalidrawAPI={(api) => { editor.current = api; }} UIOptions={boardOptions}
+  return <div className="editor"><Excalidraw theme={theme} initialData={initial.scene} excalidrawAPI={(api) => { editor.current = api; }} UIOptions={boardOptions}
     onChange={(...scene) => {
       pending.current = scene;
       window.clearTimeout(timer.current);
