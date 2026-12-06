@@ -1,4 +1,7 @@
-import { ArrowDown, ArrowRight, BookOpen, Eye, PencilLine, Printer } from 'lucide-react';
+import { ArrowDown, ArrowRight, BookOpen, Eye, PencilLine, PlayCircle, Printer, Search } from 'lucide-react';
+import { ContinueStrip } from '../components/Continue';
+import { openSearch } from '../components/Search';
+import { publishedGuides } from '../data/guides';
 import { Blueprint } from '../components/Shell';
 import { articles, questions, summary } from '../data/catalog';
 import { paths } from '../content/paths';
@@ -6,14 +9,22 @@ import { Link } from '../router';
 import { Catalog } from './Catalog';
 
 const featured = questions[0];
+const firstGuide = publishedGuides[0];
 
 export function Home({ search, setSearch, showHero }: { search: string; setSearch: (s: string) => void; showHero: boolean }) {
   return <>
+    {showHero && <ContinueStrip />}
     {showHero && <section className="hero"><div className="wrap hero-grid"><div>
       <p className="eyebrow"><span /> SYSTEM DESIGN PRACTICE</p>
       <h1>Good design starts<br />with a <em>sketch.</em></h1>
-      <p className="lede">Pick a system design question, sketch your approach on a blank board or a printed sheet, and explain your choices. Then compare with worked approaches. Free, open source, no account.</p>
-      <div className="hero-actions"><Link className="button primary" to={`/questions/${featured.slug}`}><PencilLine size={17} /> Start sketching <ArrowRight size={16} /></Link><Link className="text-link" to="/questions">Browse questions <ArrowDown size={15} /></Link></div>
+      <p className="lede">Pick a system design question, sketch your approach on a blank board or a printed sheet, and explain your choices. Then compare with worked approaches. Free and open source.</p>
+      <div className="start-options" role="list" aria-label="Ways to start">
+        <Link role="listitem" className="start-option primary" to={`/questions/${featured.slug}`}><PencilLine size={18} aria-hidden="true" /><span><strong>Sketch on screen</strong><span>Blank board, {featured.title.replace(/^Design an? /, '')}, {featured.minutes} min</span></span><ArrowRight size={16} aria-hidden="true" /></Link>
+        <Link role="listitem" className="start-option" to={`/questions/${featured.slug}/print`}><Printer size={18} aria-hidden="true" /><span><strong>Print a sheet</strong><span>Two pages, pen and paper</span></span><ArrowRight size={16} aria-hidden="true" /></Link>
+        {firstGuide && <Link role="listitem" className="start-option" to={`/learn/visual/${firstGuide.slug}`}><PlayCircle size={18} aria-hidden="true" /><span><strong>Follow a short guide</strong><span>{firstGuide.title}, step by step</span></span><ArrowRight size={16} aria-hidden="true" /></Link>}
+      </div>
+      <p className="promise">No account, no sign-up. Sketches save in this browser. <Link to="/your-data">How that works</Link></p>
+      <p className="hero-more"><Link className="text-link" to="/questions">Browse questions <ArrowDown size={15} /></Link><button type="button" className="text-link" onClick={openSearch}><Search size={15} /> Search everything</button></p>
     </div><Blueprint /></div></section>}
     {showHero && <section className="loop wrap" aria-label="How practice works">
       <ol>

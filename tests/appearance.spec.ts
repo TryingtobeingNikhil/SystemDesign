@@ -11,28 +11,35 @@ test('prerendered pages use the device or saved theme before the app loads', asy
   await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(249, 246, 239)');
 });
 
-test('appearance persists across routes and tabs and System follows device changes', async ({ page, context }) => {
+test('the single-click toggle follows the device until a choice, then persists across routes and tabs', async ({ page, context }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.setViewportSize({ width: 400, height: 820 });
   await page.goto('/');
-  const appearance = page.getByRole('combobox', { name: 'Appearance' });
-  await expect(appearance).toHaveValue('system');
+  const toggle = page.getByRole('button', { name: 'Dark mode', exact: true });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   const secondTab = await context.newPage();
   await secondTab.goto('/learn');
-  await appearance.selectOption('dark');
+  await toggle.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await expect(secondTab.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('link', { name: 'Learn', exact: true }).first().click();
-  await expect(appearance).toHaveValue('dark');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(400);
   await page.goto('/learn/visual/follow-a-web-request');
   await page.getByRole('button', { name: /Start the guide/ }).click();
   const diagram = page.locator('.guide-figure .sketch svg');
   await expect(diagram).toHaveCSS('stroke', 'rgb(237, 232, 214)');
-  await appearance.selectOption('system');
+  await toggle.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(diagram).toHaveCSS('stroke', 'rgb(53, 57, 45)');
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('changing the editor theme keeps the active drawing and printing uses light paper', async ({ page }) => {
@@ -48,12 +55,12 @@ test('changing the editor theme keeps the active drawing and printing uses light
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * .65, box.y + 240, { steps: 8 });
   await page.mouse.up();
-  const appearance = page.getByRole('combobox', { name: 'Appearance' });
-  await appearance.selectOption('dark');
+  const toggle = page.getByRole('button', { name: 'Dark mode', exact: true });
+  await toggle.click();
   await expect(editor).toHaveClass(/theme--dark/);
-  await appearance.selectOption('light');
+  await toggle.click();
   await expect(editor).not.toHaveClass(/theme--dark/);
-  await appearance.selectOption('dark');
+  await toggle.click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export sketch' }).click();
   const file = await download;

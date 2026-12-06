@@ -1,20 +1,8 @@
-import { ChevronDown, Github, NotebookPen, SunMoon } from 'lucide-react';
-import { setAppearance, useAppearance, type Appearance } from '../appearance';
+import { Github, NotebookPen } from 'lucide-react';
 import { Link } from '../router';
 import { site } from '../site';
-
-function AppearanceControl() {
-  const appearance = useAppearance();
-  return <label className="appearance-control" title="Site appearance">
-    <SunMoon size={16} aria-hidden="true" />
-    <select aria-label="Appearance" value={appearance} onChange={(event) => setAppearance(event.target.value as Appearance)}>
-      <option value="system">System</option>
-      <option value="light">Light</option>
-      <option value="dark">Dark</option>
-    </select>
-    <ChevronDown className="appearance-chevron" size={13} aria-hidden="true" />
-  </label>;
-}
+import { SearchButton } from './Search';
+import { ThemeToggle } from './ThemeToggle';
 
 export function Header({ path }: { path: string }) {
   const at = (prefix: string) => (path === prefix || path.startsWith(prefix + '/') ? 'page' : undefined);
@@ -23,22 +11,24 @@ export function Header({ path }: { path: string }) {
     <nav className="header-right" aria-label="Main">
       <Link to="/questions" aria-current={at('/questions')}>Questions</Link>
       <Link to="/learn" aria-current={at('/learn')}>Learn</Link>
-      <Link to="/sketches" aria-current={at('/sketches')} className="nav-sketches">My sketches</Link>
+      <Link to="/sketches" aria-current={at('/sketches')} className="nav-sketches"><span className="wide-nav">My sketches</span><span className="narrow-nav">Mine</span></Link>
+      <SearchButton />
       <a className="open-label" href={site.repo}><span /> Open source</a>
-      <AppearanceControl />
+      <ThemeToggle />
     </nav>
   </div></header>;
 }
 
 export function Footer() {
   return <footer className="site-footer"><div className="wrap footer-grid">
-    <div><p className="footer-brand"><NotebookPen size={16} /> System Design Sketchbook</p><p>Free, open source, and no account required. Drafts stay in your browser.</p></div>
+    <div><p className="footer-brand"><NotebookPen size={16} /> System Design Sketchbook</p><p>Free, open source, and no account required. Your sketches stay in this browser unless you export them.</p></div>
     <nav aria-label="Footer">
       <Link to="/questions">Question bank</Link>
       <Link to="/learn">Learn</Link>
       <Link to="/coverage">Coverage ledger</Link>
       <Link to="/companies">Company evidence</Link>
       <Link to="/sketches">My sketches</Link>
+      <Link to="/your-data">Your data and privacy</Link>
       <a href={site.repo}><Github size={14} /> Source and issues</a>
     </nav>
   </div></footer>;

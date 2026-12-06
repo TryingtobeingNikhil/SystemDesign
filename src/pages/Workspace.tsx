@@ -5,6 +5,7 @@ import { PromptBody } from '../components/Prompt';
 import { DifficultyChip } from '../components/Shell';
 import { Companies, Reading, RelatedAndGuides } from '../components/StudyNotes';
 import { Timer } from '../components/Timer';
+import { StarButton } from '../components/Continue';
 import type { QuestionRecord } from '../content/schema';
 import { questionBySlug } from '../data/catalog';
 import { hasApproach, preloadApproach, useApproach, useQuestion, useReading } from '../data/load';
@@ -84,7 +85,7 @@ export function Attempts({ slug, printUrl, children }: { slug: string; printUrl:
 
   async function importFile(file: File) {
     const text = await file.text();
-    if (!isScene(text)) { setStatus('That file is not an Excalidraw sketch.'); return; }
+    if (!isScene(text)) { setStatus(text.includes('sketchbook-backup') ? 'That’s a full backup. Restore it from Your data (footer link), not here.' : 'That file isn’t an Excalidraw sketch. Choose a .excalidraw file, for example one made with Export sketch.'); return; }
     const attempt = { ...blankAttempt(slug, file.name.replace(/\.(excalidraw|json)$/i, '').slice(0, 40) || nextName()), scene: text, elements: countElements(text) };
     await saveAttempt(attempt);
     setAttempts((all) => [...(all ?? []), attempt]);
@@ -174,7 +175,7 @@ export function Workspace({ slug }: { slug: string }) {
     <div className="workspace-header">
       <div><p className="eyebrow">No. {String(meta.n).padStart(2, '0')} · {question.topic}</p><h1>{question.title}</h1>
         <p className="workspace-meta"><DifficultyChip value={question.difficulty} /><span>{question.minutes} min</span><span className="skills">{question.skills.join(' · ')}</span></p></div>
-      <div className="workspace-actions">{mounted && <Timer minutes={question.minutes} />}<Link className="button secondary" to={`${url}/print`}><Printer size={16} /> Paper worksheet</Link></div>
+      <div className="workspace-actions"><StarButton slug={slug} title={question.title} />{mounted && <Timer minutes={question.minutes} />}<Link className="button secondary" to={`${url}/print`}><Printer size={16} /> Paper worksheet</Link></div>
     </div>
     <div className="workspace-layout" data-prompt={prompt && !compare} data-compare={compare}>
       {prompt && !compare && <aside className="prompt-panel" id="prompt-panel" aria-label="Practice prompt">

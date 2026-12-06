@@ -47,7 +47,8 @@ npm run guide:preview -- where-a-cache-helps                # render every guide
 Any static host works. Serve `dist/`; cache `assets/` long-term (hashed) and revalidate HTML.
 
 - **GitHub Pages (included):** Set the repository's Pages source to GitHub Actions, then run **Deploy to GitHub Pages** from `main` in the Actions tab. The workflow builds with `SITE_BASE=/<repo>/` for `https://<owner>.github.io/<repo>/`.
-- **Netlify, Cloudflare Pages, Vercel or a CDN bucket:** build command `npm run build`, output directory `dist`. Set `SITE_URL` (for canonical links and the sitemap) and `SITE_BASE` if you serve from a subpath.
+- **Vercel (included):** Import the repository with `main` as the production branch. `vercel.json` serves the pre-rendered pages from `dist/`. Canonical links and the sitemap use Vercel's production URL by default; set `SITE_URL` to override it.
+- **Netlify, Cloudflare Pages or a CDN bucket:** build command `npm run build`, output directory `dist`. Set `SITE_URL` (for canonical links and the sitemap) and `SITE_BASE` if you serve from a subpath.
 
 Old beta links like `/#/questions/chat-app` redirect to the new path routes, and beta drafts (`sd-sketchbook:v1:<slug>`) become "Attempt 1" the first time a question opens. The old keys are left in place.
 

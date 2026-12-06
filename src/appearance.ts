@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-export type Appearance = 'system' | 'light' | 'dark';
-type Theme = Exclude<Appearance, 'system'>;
+type Theme = 'light' | 'dark';
+type Appearance = 'system' | Theme;
 
 const storageKey = 'sd-sketchbook:appearance';
 const preferenceQuery = '(prefers-color-scheme: dark)';
@@ -41,18 +41,15 @@ export function startAppearance() {
   };
 }
 
-export function setAppearance(appearance: Appearance) {
-  applyAppearance(appearance);
-  try { localStorage.setItem(storageKey, appearance); } catch { /* The in-page choice still works. */ }
+export function toggleTheme() {
+  const theme = getTheme() === 'dark' ? 'light' : 'dark';
+  applyAppearance(theme);
+  try { localStorage.setItem(storageKey, theme); } catch { /* The in-page choice still works. */ }
 }
 
 function subscribe(callback: () => void) {
   window.addEventListener(changeEvent, callback);
   return () => window.removeEventListener(changeEvent, callback);
-}
-
-export function useAppearance() {
-  return useSyncExternalStore(subscribe, getAppearance, (): Appearance => 'system');
 }
 
 export function useTheme() {

@@ -1,26 +1,24 @@
-# Handoff: System Design Sketchbook v0.2
+# Handoff: Sketchbook v0.3 (start, find, return)
 
-**Base commit:** `7c50b7a` on `main` (beta was `1aebd8c`). Work branch: `full-catalog`.
+**Base commit:** `04f3396` on `main`. Branch: `ux-start-find-return`.
 
 ## What changed
-- 55/55 ledger topics published as original questions (one file each), with constraints, 3–5 follow-ups, blank board, 2-page print sheet.
-- 55 worked approaches (63 alternatives), revealed only on request, each with an original sketch. All 55 marked `checked` after an independent technical review pass against the checklist in docs/content-guide.md; none expert-reviewed yet.
-- Curation: 170/170 reference links have a keep/drop decision (106 kept, 64 dropped); 269 resources (262 vetted, 167 added); reading lists for all 55 (38 with a vetted walkthrough, 17 partial; gaps labeled).
-- Company evidence: catalog tags shown as unverified; 56 dated candidate reports on 33 questions; 2 questions unknown.
-- Learn: 12 original articles, 6 study paths, Reading Shelf (20 free, 2 optional paid), 3 Visual Guides (follow-a-web-request, where-a-cache-helps, when-a-job-runs-twice) + a 40-guide curriculum map (37 planned).
-- App: path routes pre-rendered (228), facets/sort/pagination/quick jump in the URL, named attempts in IndexedDB, import/export, timer, backups, coverage and company pages, issue templates, GitHub Pages workflow.
-- Migration: old `#/questions/...` links redirect; beta drafts `sd-sketchbook:v1:<slug>` become "Attempt 1" (old keys kept).
+- **Start fast:** homepage hero has three direct starts (sketch on screen, print a sheet, follow a short guide) plus a one-line no-account promise linking to Your data.
+- **Find anything:** one search palette (Ctrl/⌘K, `/`, or the header button) across questions, Visual Guides, articles and study paths, with labeled result types, arrow/Enter/Esc, a focus trap, and a "See all N matching questions" hand-off to the catalog search and filters.
+- **Come back:** "Pick up where you left off" on the homepage (only when there is something: real drafts with shapes, unfinished guides, saved questions). Star/Save on question cards and question pages. My sketches is now a practice desk (Continue, Saved, All attempts) and is in the phone nav as "Mine".
+- **Local ownership:** new `/your-data` page (also `/privacy`): what is stored, where, live counts and storage use, no sync, no upload, not offline; backup (v2: attempts + saved + guide progress) and merge-restore with specific error messages; scoped erase buttons with confirms. v1 backups still restore.
+- **Edges:** 404 page offers search and browsing; single-sketch import explains backup vs sketch; per-attempt delete names what it removes; compact phone header (icon brand, search icon, "Mine"); dark mode and reduced motion covered; print hides new UI; catalog/data pages never load the editor.
 
 ## Deleted / renamed
-- Deleted `src/content/questions.ts` (replaced by `src/content/questions/<slug>.ts`). No renames. Slugs `url-shortener`, `chat-app`, `hotel-booking` unchanged.
+- None. No slugs or storage keys changed. New key: `sd-sketchbook:saved`.
 
 ## Run and test
 ```sh
 npm ci
-npm run dev                 # http://localhost:5173
+npm run dev
 npm run content:check
-npm run build
+npm run build              # 229 pre-rendered routes
 npx playwright install chromium
-npm test                    # 17 tests
+npm test                   # 26 tests
 ```
-Not deployed; no public URL verified. See README "Deploy".
+Not deployed; no public URL verified.

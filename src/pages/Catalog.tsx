@@ -5,6 +5,7 @@ import { companyIndex, companyName, questions, readingLabels, type CatalogQuesti
 import { Link } from '../router';
 import { allAttempts } from '../storage/attempts';
 import { DifficultyChip } from '../components/Shell';
+import { StarButton } from '../components/Continue';
 
 const slugify = (value: string) => value.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const readingOrder: ReadingStatus[] = ['walkthrough', 'partial', 'background', 'none', 'unreviewed'];
@@ -105,7 +106,7 @@ function Option({ checked, count, onChange, children }: { checked: boolean; coun
 function QuestionCard({ q, progress }: { q: CatalogQuestion; progress?: number }) {
   const url = `/questions/${q.slug}`;
   return <article className="question-card">
-    <div className="card-meta"><DifficultyChip value={q.difficulty} /><span className="inline"><span className="card-no">No. {String(q.n).padStart(2, '0')}</span><Clock3 size={14} aria-hidden="true" /> {q.minutes} min</span></div>
+    <div className="card-meta"><DifficultyChip value={q.difficulty} /><span className="inline"><StarButton slug={q.slug} title={q.title} compact /><span className="card-no">No. {String(q.n).padStart(2, '0')}</span><Clock3 size={14} aria-hidden="true" /> {q.minutes} min</span></div>
     <p className="card-category">{q.topic}</p><h3><Link to={url}>{q.title}</Link></h3><p>{q.summary}</p>
     <p className="card-status">
       {q.approach && <span>{q.approach.count > 1 ? `${q.approach.count} worked approaches` : 'Worked approach'}</span>}

@@ -11,7 +11,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
-const siteUrl = (process.env.SITE_URL ?? '').replace(/\/$/, '');
+const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const siteUrl = (process.env.SITE_URL ?? (vercelDomain ? `https://${vercelDomain}` : '')).replace(/\/$/, '');
 const base = (process.env.SITE_BASE ?? '/').replace(/\/?$/, '/');
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
 const { render } = await import(pathToFileURL(join(root, 'dist-ssr/entry-server.js')).href);
@@ -47,7 +48,7 @@ for (const path of routes) {
 writeFileSync(join(dist, '404.html'), page('', '', { title: 'Not found · System Design Sketchbook', description: 'This page is not here.' }));
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n${siteUrl ? `Sitemap: ${siteUrl}${base}sitemap.xml\n` : ''}`);
 if (siteUrl) {
-  const indexable = routes.filter((r) => !/\/(print|redraw)$/.test(r) && r !== '/sketches');
+  const indexable = routes.filter((r) => !/\/(print|redraw)$/.test(r) && r !== '/sketches' && r !== '/your-data');
   writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexable.map((r) => `  <url><loc>${siteUrl}${base}${r === '/' ? '' : r.slice(1)}</loc></url>`).join('\n')}\n</urlset>\n`);
 }
 rmSync(join(root, 'dist-ssr'), { recursive: true, force: true });

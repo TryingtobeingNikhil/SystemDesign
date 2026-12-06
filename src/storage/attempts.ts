@@ -159,16 +159,28 @@ export async function migrateLegacy(slug: string) {
 
 /* ---------- backups ---------- */
 
-export interface Backup { type: 'sketchbook-backup'; version: 1; exported: string; attempts: Attempt[] }
+import type { GuideProgress } from './guideProgress';
+import type { SavedItem } from './saved';
 
-export async function exportBackup(): Promise<Backup> {
-  return { type: 'sketchbook-backup', version: 1, exported: new Date().toISOString(), attempts: await allAttempts() };
+/** Version 2 adds the saved list and guide progress. Version 1 files (attempts only) still restore. */
+export interface Backup { type: 'sketchbook-backup'; version: 1 | 2; exported: string; attempts: Attempt[]; saved?: SavedItem[]; guides?: Record<string, GuideProgress> }
+
+export async function exportBackup(extra: { saved: SavedItem[]; guides: Record<string, GuideProgress> }): Promise<Backup> {
+  return { type: 'sketchbook-backup', version: 2, exported: new Date().toISOString(), attempts: await allAttempts(), ...extra };
 }
 
-/** Restore attempts from a backup file. Existing attempts with the same id are kept if newer. */
-export async function importBackup(text: string) {
-  const data = JSON.parse(text) as Backup;
-  if (data?.type !== 'sketchbook-backup' || !Array.isArray(data.attempts)) throw new Error('Not a Sketchbook backup file');
+/** Parse a backup file with errors a person can act on. */
+export function parseBackup(text: string): Backup {
+  let data: Backup;
+  try { data = JSON.parse(text); } catch { throw new Error('That file isn’t valid JSON. Choose a file downloaded from “Download backup”.'); }
+  if (isScene(text)) throw new Error('That’s a single sketch (.excalidraw), not a backup. Open its question and use “Import .excalidraw file” instead.');
+  if (data?.type !== 'sketchbook-backup' || !Array.isArray(data.attempts)) throw new Error('That file isn’t a Sketchbook backup. Choose a file downloaded from “Download backup”.');
+  if (data.version !== 1 && data.version !== 2) throw new Error('This backup was made by a newer version of Sketchbook. Reload the site and try again.');
+  return data;
+}
+
+/** Restore attempts. Existing attempts with the same id are kept if newer. Returns how many were added or updated. */
+export async function importAttempts(data: Backup) {
   const existing = new Map((await allAttempts()).map((a) => [a.id, a]));
   let added = 0;
   for (const attempt of data.attempts) {
@@ -179,6 +191,10 @@ export async function importBackup(text: string) {
     added++;
   }
   return added;
+}
+
+export async function deleteAllAttempts() {
+  for (const a of await allAttempts()) await deleteAttempt(a);
 }
 
 export function download(name: string, text: string, type = 'application/json') {

@@ -31,8 +31,9 @@ export function headFor(path: string): { title: string; description: string } {
     '/learn': ['Learn', 'Visual guides, written patterns and case studies for system design. Follow it, redraw it, apply it.'],
     '/coverage': ['Coverage ledger', 'How all 55 topics map to published questions, worked approaches, reading and company evidence.'],
     '/companies': ['Company evidence', 'Which companies have public candidate reports for each question, and how we label evidence.'],
+    '/your-data': ['Your data and privacy', 'What Sketchbook stores in your browser, whether it syncs, and how to back up, restore or erase it. No account, nothing uploaded.'],
     '/sketches': ['My sketches', 'Your local practice attempts. Stored in this browser only.'],
   };
-  const f = fixed[path];
+  const f = fixed[path === '/privacy' ? '/your-data' : path];
   return f ? { title: path === '/' ? f[0] : t(f[0]), description: f[1] } : { title: t('Not found'), description: site.description };
 }

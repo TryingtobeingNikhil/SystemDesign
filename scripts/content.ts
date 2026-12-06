@@ -472,7 +472,7 @@ if (write) {
       audit: ref.resources.map((r) => { const d = audit.get(`${item.n} ${r.url}`); return { url: r.url, decision: d?.decision ?? 'pending', reason: d?.reason ?? null, resource: d?.resource ?? null }; }),
     }) + '\n');
   }
-  const routes = ['/', '/questions', '/learn', '/learn/shelf', '/coverage', '/companies', '/sketches',
+  const routes = ['/', '/questions', '/learn', '/learn/shelf', '/coverage', '/companies', '/sketches', '/your-data',
     ...manifest.flatMap((m) => [`/questions/${m.slug}`, `/questions/${m.slug}/print`, `/questions/${m.slug}/review`]),
     ...articleIndex.map((a) => `/learn/${a.slug}`),
     ...[...guides.values()].flatMap((g) => [`/learn/visual/${g.slug}`, ...g.steps.map((st) => `/learn/visual/${g.slug}/${st.id}`), ...reserved.map((r) => `/learn/visual/${g.slug}/${r}`)]),

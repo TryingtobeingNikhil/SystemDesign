@@ -9,6 +9,8 @@ import { Worksheet } from './pages/Worksheet';
 import { ArticlePage, LearnIndex, Shelf } from './pages/Learn';
 import { GuideAll, GuidePlayer, GuidePrint, GuideRedraw } from './pages/Guide';
 import { CompaniesPage, Coverage, NotFound, Sketches } from './pages/Info';
+import { YourData } from './pages/YourData';
+import { SearchPalette } from './components/Search';
 import { hasArticle } from './data/load';
 import { publishedGuides } from './data/guides';
 
@@ -40,6 +42,7 @@ function route(path: string, search: string, setSearch: (s: string) => void): Re
   if (path === '/coverage') return <Coverage />;
   if (path === '/companies') return <CompaniesPage />;
   if (path === '/sketches') return <Sketches />;
+  if (path === '/your-data' || path === '/privacy') return <YourData />;
   return <NotFound />;
 }
 
@@ -73,5 +76,6 @@ export function App({ initial }: { initial?: { path: string; search: string } })
       </ContentBoundary>
     </div>
     {!fullBleed && !/\/print$/.test(path) && <Footer />}
+    <SearchPalette />
   </>;
 }

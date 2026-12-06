@@ -21,3 +21,22 @@ export function markStep(slug: string, stepId: string, total: number) {
 export function resetProgress(slug: string) {
   try { localStorage.removeItem(key(slug)); } catch { /* ignore */ }
 }
+
+const prefix = 'sd-sketchbook:guide:';
+/** Every guide with saved progress in this browser. */
+export function allProgress(): Record<string, GuideProgress> {
+  const out: Record<string, GuideProgress> = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k?.startsWith(prefix)) out[k.slice(prefix.length)] = readProgress(k.slice(prefix.length));
+    }
+  } catch { /* storage blocked */ }
+  return out;
+}
+export function clearAllProgress() {
+  try { Object.keys(allProgress()).forEach((slug) => localStorage.removeItem(prefix + slug)); } catch { /* ignore */ }
+}
+export function restoreProgress(all: Record<string, GuideProgress>) {
+  for (const [slug, p] of Object.entries(all ?? {})) if (/^[a-z0-9-]+$/.test(slug) && p && Array.isArray(p.seen)) writeProgress(slug, p);
+}

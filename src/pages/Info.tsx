@@ -1,11 +1,14 @@
-import { ArrowLeft, ArrowUpRight, Download, Flag, Trash2, Upload } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Download, Flag, Search, Star, Trash2 } from 'lucide-react';
+import { ContinueList, SavedList, useContinue } from '../components/Continue';
+import { openSearch } from '../components/Search';
+import { useSaved } from '../storage/saved';
+import { useEffect, useState } from 'react';
 import { DifficultyChip } from '../components/Shell';
 import { companyIndex, companyName, crawlDate, evidenceLabels, questionBySlug, questions, readingLabels, summary } from '../data/catalog';
 import { guideIndex } from '../data/guides';
 import { Link } from '../router';
 import { issueUrl, site } from '../site';
-import { allAttempts, deleteAttempt, download, exportBackup, fileSafe, importBackup, type Attempt } from '../storage/attempts';
+import { allAttempts, deleteAttempt, download, fileSafe, type Attempt } from '../storage/attempts';
 
 const approachLabel = { draft: 'Draft', checked: 'Checked', expert: 'Expert reviewed' } as const;
 
@@ -60,39 +63,35 @@ export function CompaniesPage() {
 
 export function Sketches() {
   const [list, setList] = useState<Attempt[] | null>(null);
-  const [message, setMessage] = useState('');
-  const input = useRef<HTMLInputElement>(null);
+  const continueItems = useContinue(6);
+  const saved = useSaved();
   const refresh = () => allAttempts().then(setList).catch(() => setList([]));
   useEffect(() => { refresh(); }, []);
   const grouped = new Map<string, Attempt[]>();
   for (const a of list ?? []) grouped.set(a.slug, [...(grouped.get(a.slug) ?? []), a]);
   const title = (slug: string) => questionBySlug.get(slug)?.title ?? (slug.startsWith('guide-') ? `Visual guide redraw: ${guideIndex.find((g) => `guide-${g.slug}` === slug)?.title ?? slug.slice(6)}` : slug);
   const link = (slug: string) => (questionBySlug.has(slug) ? `/questions/${slug}` : slug.startsWith('guide-') ? `/learn/visual/${slug.slice(6)}/redraw` : '/questions');
+  const nothing = list !== null && !list.length && !saved.length && continueItems !== null && !continueItems.length;
   return <main className="info wrap" id="main-content" tabIndex={-1}>
-    <Link className="back-link" to="/questions"><ArrowLeft size={16} /> Question bank</Link>
-    <header className="page-intro"><p className="eyebrow">MY SKETCHES · THIS BROWSER ONLY</p><h1>Your practice log.</h1>
-      <p className="lede">Attempts are saved in this browser and never uploaded. Clearing site data deletes them, and they don’t sync between devices. Download a backup file to keep them or move them to another browser.</p>
-      <div className="hero-actions">
-        <button type="button" className="button secondary" disabled={!list?.length} onClick={async () => download(`sketchbook-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(await exportBackup()))}><Download size={16} /> Download backup</button>
-        <button type="button" className="button secondary" onClick={() => input.current?.click()}><Upload size={16} /> Restore from backup</button>
-        <input ref={input} type="file" accept=".json,application/json" hidden onChange={async (e) => {
-          const f = e.target.files?.[0]; e.target.value = '';
-          if (!f) return;
-          try { const n = await importBackup(await f.text()); setMessage(`Restored ${n} ${n === 1 ? 'attempt' : 'attempts'}.`); refresh(); } catch (err) { setMessage((err as Error).message); }
-        }} />
-      </div>
-      <p role="status" className="notes-small">{message}</p>
+    <header className="page-intro"><p className="eyebrow">MY SKETCHES · THIS BROWSER ONLY</p><h1>Your practice desk.</h1>
+      <p className="lede">Drafts, saved questions and unfinished guides, kept on this device with no account. <Link to="/your-data">Back up, restore or erase</Link>.</p>
     </header>
-    {list === null ? <p>Loading…</p> : !list.length ? <div className="empty"><h2>No sketches yet</h2><p>Open any question and start drawing. Your attempts will show up here.</p><Link className="button primary" to="/questions">Pick a question</Link></div>
-      : <div className="sketch-log">{[...grouped.entries()].map(([slug, attempts]) => <section key={slug} className="log-group"><h2><Link to={link(slug)}>{title(slug)}</Link></h2>
-        <ul>{attempts.map((a) => <li key={a.id}><span className="log-name">{a.name}</span><span className="muted">{a.elements} shapes · updated {new Date(a.updatedAt).toLocaleString()}</span>
-          <span className="log-actions"><button type="button" className="text-link" onClick={() => download(`${slug}-${fileSafe(a.name)}.excalidraw`, a.scene)}><Download size={14} /> Export</button>
-            <button type="button" className="text-link danger" onClick={async () => { if (window.confirm(`Delete “${a.name}”? This can’t be undone.`)) { await deleteAttempt(a); refresh(); } }}><Trash2 size={14} /> Delete</button></span></li>)}</ul></section>)}</div>}
+    {nothing ? <div className="empty"><h2>Nothing here yet</h2><p>Open a question and draw, or tap the star on any question to save it for later. It all shows up here.</p>
+      <div className="hero-actions center"><Link className="button primary" to={`/questions/${questions[0].slug}`}>Start with {questions[0].title.replace(/^Design /, '')}</Link><Link className="button secondary" to="/questions">Browse questions</Link><Link className="text-link" to="/your-data">Restore a backup</Link></div></div> : <>
+      {continueItems && continueItems.length > 0 && <section className="learn-section"><h2 className="section-title">Continue</h2><ContinueList items={continueItems} /></section>}
+      <section className="learn-section"><h2 className="section-title">Saved to practice</h2>
+        {saved.length ? <SavedList removable /> : <p className="notes-small">Tap <Star size={13} aria-label="the star" /> on any question to queue it here.</p>}</section>
+      {list && list.length > 0 && <section className="learn-section"><h2 className="section-title">All attempts</h2><div className="sketch-log">{[...grouped.entries()].map(([slug, attempts]) => <section key={slug} className="log-group"><h3><Link to={link(slug)}>{title(slug)}</Link></h3>
+        <ul>{attempts.map((a) => <li key={a.id}><span className="log-name">{a.name}</span><span className="muted">{a.elements ? `${a.elements} shapes` : 'blank'} · updated {new Date(a.updatedAt).toLocaleString()}</span>
+          <span className="log-actions"><button type="button" className="text-link" onClick={() => download(`${slug}-${fileSafe(a.name)}.excalidraw`, a.scene)} disabled={!a.scene}><Download size={14} /> Export</button>
+            <button type="button" className="text-link danger" onClick={async () => { if (window.confirm(`Delete “${a.name}” for ${title(slug)}? Only this attempt is removed. This can’t be undone.`)) { await deleteAttempt(a); refresh(); } }}><Trash2 size={14} /> Delete this attempt</button></span></li>)}</ul></section>)}</div></section>}
+    </>}
   </main>;
 }
 
 export function NotFound() {
-  return <main className="wrap empty" id="main-content" tabIndex={-1}><h1>That page isn’t here.</h1><p>It may have moved. Every question still has its original link.</p><Link className="text-link" to="/questions">Browse the question bank</Link></main>;
+  return <main className="wrap empty" id="main-content" tabIndex={-1}><h1>That page isn’t here.</h1><p>The link may be mistyped or the page may have moved. Every question keeps its original link.</p>
+    <div className="hero-actions center"><button type="button" className="button primary" onClick={openSearch}><Search size={16} /> Search Sketchbook</button><Link className="button secondary" to="/questions">Browse questions</Link><Link className="text-link" to="/">Home</Link></div></main>;
 }
 
 export { companyName };
