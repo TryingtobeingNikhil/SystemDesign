@@ -1,0 +1,121 @@
+import type { WorkedApproach } from '../schema';
+
+const approach: WorkedApproach = {
+  slug: 'database-control-plane',
+  review: { status: 'checked', date: '2026-12-06', notes: 'Recomputed heartbeat, state size, failover budget and 1.3 PB re-replication estimates. Made promotion of the most caught-up replica concrete (both replicas post final log positions to the lease record before the epoch CAS, otherwise wait), required semi-sync never to fall back to async so a stale primary cannot acknowledge writes, and covered customer schema changes (question requirement no longer mentions shards that the model does not have).' },
+  framing: 'The question is about separating what must be fast and always available (the data plane: serving queries and electing a primary) from what can be slow but must be correct (the control plane: provisioning, placement, replacement, rollouts). Strong answers model the control plane as desired state plus idempotent reconcilers, keep failover inside the data plane with leases and fencing, and treat fleet changes as rate-limited, health-gated waves.',
+  assumptions: [
+    'Each region runs its own independent control plane; regions share nothing on the hot path, so one region\'s control-plane bug cannot touch another region.',
+    'The database engine supports semi-synchronous replication and can refuse writes when told its leadership epoch is stale.',
+    'Clients reach databases through a regional proxy layer (or DNS with short TTLs) that can be pointed at a new primary.',
+    'Most failures are single hosts; zone-wide failures are rare but must not cause data loss or a cascading control-plane overload.',
+  ],
+  invariants: [
+    'At most one replica of a cluster accepts writes at any moment: a node writes only while it holds an unexpired lease for the current epoch, and replicas reject replication from older epochs.',
+    'A replica is promoted only if it has every write the old primary acknowledged (its log position is at least the last semi-synchronously acknowledged position).',
+    'Every control-plane action is idempotent and keyed by (cluster, generation, step), so retrying after a crash never creates a second instance or double-books host capacity.',
+    'Running databases never depend on the control plane being up to keep serving or to fail over.',
+  ],
+  estimates: [
+    { quantity: 'Host heartbeats', value: '15,000 hosts every 5 s = 3,000/s', decision: 'Too many to write into a consensus store. Observed state lives in a soft, rebuildable store; only desired state and leases go through consensus.' },
+    { quantity: 'Desired state size', value: '20,000 clusters × ~10 KB ≈ 200 MB (≈ 70 MB per region)', decision: 'Fits easily in one consensus-backed store per region. Scale reconcilers by sharding cluster IDs, not by sharding the store.' },
+    { quantity: 'Failover time budget', value: 'lease 10 s + 2 s safety margin + promotion ≤ 10 s + routing ≤ 5 s ≈ 27 s', decision: 'Meets the 30-second target only if detection and promotion are local to the data plane; a central detector adding its own heartbeat timeout would not fit.' },
+    { quantity: 'Re-replication after a zone loss', value: '~6,700 replicas × 200 GB ≈ 1.3 PB to copy', decision: 'Replacement must be rate-limited and prioritized (clusters with fewest healthy replicas first), and each zone needs reserved spare capacity, or replacements will saturate the network serving live traffic.' },
+  ],
+  approaches: [
+    {
+      id: 'reconcile-plus-local-failover',
+      name: 'Desired-state reconcilers with data-plane-local failover',
+      stance: 'recommended',
+      summary: 'The API only records desired state (cluster spec with a generation number) in a consensus-backed store. Sharded reconcilers compare desired with observed state and issue idempotent operations to host agents. Primary election does not involve the control plane: each primary holds a short lease with an epoch in a regional lease service and fences itself when it cannot renew, so failover works even when the control plane is down.',
+      sketch: {
+        caption: 'The API writes desired state; reconcilers watch it, reserve hosts through placement, and send idempotent operations to host agents, whose reports flow back as observed state; primaries hold leases with epochs that the proxy follows.',
+        nodes: [
+          { id: 'client', label: 'Customer', kind: 'client', col: 0, row: 0 },
+          { id: 'api', label: 'Control API', kind: 'edge', col: 1, row: 0 },
+          { id: 'desired', label: 'Desired state', kind: 'store', col: 2, row: 0, note: 'consensus' },
+          { id: 'recon', label: 'Reconcilers', kind: 'worker', col: 2, row: 1, accent: true, note: 'sharded, leased' },
+          { id: 'placement', label: 'Placement', kind: 'service', col: 1, row: 2 },
+          { id: 'observed', label: 'Observed state', kind: 'store', col: 3, row: 0, note: 'soft state' },
+          { id: 'agents', label: 'Host agents', kind: 'worker', col: 3, row: 1 },
+          { id: 'db', label: 'DB replicas', kind: 'store', col: 4, row: 1, note: 'semi-sync' },
+          { id: 'lease', label: 'Lease service', kind: 'store', col: 4, row: 3, accent: true, note: 'epoch fencing' },
+          { id: 'proxy', label: 'Proxy', kind: 'edge', col: 5, row: 2 },
+        ],
+        edges: [
+          { from: 'client', to: 'api', label: 'create', step: 1 },
+          { from: 'api', to: 'desired', label: 'spec gen 7', step: 2 },
+          { from: 'recon', to: 'desired', label: 'watch', style: 'read', step: 3 },
+          { from: 'recon', to: 'placement', label: 'reserve hosts', step: 4 },
+          { from: 'recon', to: 'agents', label: 'op', style: 'async', step: 5 },
+          { from: 'agents', to: 'db', label: 'apply', step: 5 },
+          { from: 'agents', to: 'observed', label: 'report', style: 'async', step: 6 },
+          { from: 'observed', to: 'recon', label: 'diff', style: 'read', step: 6 },
+          { from: 'db', to: 'lease', label: 'renew lease', step: 7 },
+          { from: 'proxy', to: 'lease', label: 'who is primary', style: 'read', step: 8 },
+        ],
+      },
+      flow: [
+        { title: 'Customer requests a change', detail: 'The API authenticates, validates the spec, and accepts an idempotency key so a retried "create" returns the same cluster ID.' },
+        { title: 'Record desired state', detail: 'The API writes the cluster spec (size, engine version, config version, replica count) with an incremented generation number to the regional desired-state store and returns immediately with "creating". Nothing else happens synchronously.' },
+        { title: 'Reconciler picks it up', detail: 'Reconcilers own shards of cluster IDs through leases in the same store. The owner of this cluster sees generation 7 is newer than the last observed generation and computes the next step. The loop is level-triggered: it always derives the next action from current desired and observed state, never from a remembered plan.' },
+        { title: 'Place replicas', detail: 'Placement picks three hosts in three zones with enough CPU, memory and disk, keeping per-host headroom. It reserves capacity with a conditional write on each host\'s capacity record, so two reconcilers cannot double-book a host.' },
+        { title: 'Issue idempotent operations', detail: 'The reconciler records each operation (cluster, generation, step) in the store, then sends it to host agents. "Create instance X with spec gen 7" is a no-op if instance X already exists at gen 7. Agents start the engine, configure replication, and apply config.' },
+        { title: 'Observe and converge', detail: 'Agents report instance state every 5 s to the observed-state store. The reconciler diffs desired against observed: missing replica, wrong version, wrong config. When all match, it marks generation 7 as observed and the cluster as available.' },
+        { title: 'Primary holds a lease', detail: 'The primary renews a 10-second lease with an epoch number in a regional lease service (a small consensus group spanning the three zones) every 2 s. If it cannot renew, it stops accepting writes before the lease expires, allowing for clock drift. Semi-synchronous replication never falls back to async, so a primary that gets no replica ack stalls instead of acknowledging. When the lease lapses, both replica agents write their final log positions into the lease record; the one with the higher position (ties broken by replica id) acquires epoch + 1 with a compare-and-set that checks both positions are present, finishes applying its log, and opens for writes. If only one replica can report, it cannot prove it has every acknowledged write, so it waits (see failures); the other replica re-points replication to it and rejects anything from the old epoch.' },
+        { title: 'Route to the current primary', detail: 'The regional proxy layer watches the lease service and sends writes to the holder of the current epoch. The control plane later notices the cluster has only two healthy replicas and provisions a replacement through the normal reconcile loop.' },
+      ],
+      components: [
+        { name: 'Desired-state store', choice: 'Consensus-backed store per region with watch support and conditional writes', why: 'Small (tens of MB), needs linearizable updates to generations, leases and capacity reservations, and lets reconcilers react to changes without polling.' },
+        { name: 'Reconcilers', choice: 'Level-triggered controllers per resource type, sharded by cluster ID with lease-based ownership', why: 'A crash mid-operation is recovered by the next owner re-deriving the next step from state, so there is no fragile in-memory workflow to resume.' },
+        { name: 'Placement', choice: 'Constraint-based bin packing (zone anti-affinity, capacity headroom, spread across racks)', why: 'Keeps one host or rack failure from taking out two replicas of the same cluster and leaves room for replacements after failures.' },
+        { name: 'Leadership', choice: 'Per-cluster lease with epoch in a regional lease service, plus self-fencing on the primary', why: 'Failover keeps working when the control plane is down, and the epoch makes a paused or partitioned old primary harmless.' },
+        { name: 'Observed-state store', choice: 'Soft, rebuildable store (in memory, replicated) fed by agent reports', why: 'Absorbs 3,000 heartbeats a second without loading the consensus store; if lost, it refills within one report interval.' },
+        { name: 'Rollout controller', choice: 'Changes desired version or config in waves with health gates', why: 'Turns a fleet change into many small, observable desired-state changes that the normal reconcile loop applies and that can be paused or reverted. Customer schema changes use the same path: a desired schema version per cluster, applied once on the primary by its agent (keyed by cluster and schema version) and replicated to the replicas.' },
+      ],
+      failures: [
+        { scenario: 'Control plane crashes halfway through creating a cluster (one replica started, two pending)', response: 'Another reconciler acquires the shard, sees desired gen 7 with one observed replica, and issues the two remaining "create instance" operations. Re-sent operations are idempotent, and reserved capacity is held by conditional records, so no duplicate instances or double bookings appear.' },
+        { scenario: 'Primary is partitioned from the lease service but still reachable by some clients', response: 'It cannot renew, so it stops accepting writes before its lease expires. Only then can a replica take epoch + 1. Even if the old primary were paused and woke up late, replicas reject replication from the old epoch, and because semi-sync never degrades to async, the old primary cannot acknowledge any write without a replica ack. It may accept a write locally but can never confirm it to a client.' },
+        { scenario: 'Both the primary and the only fully caught-up replica fail', response: 'Promoting the remaining replica would lose acknowledged writes, so the default is to wait and page an operator. Customers can opt into "availability over durability" per cluster, which is recorded in desired state.' },
+        { scenario: 'Zone failure: ~2,200 failovers and ~6,700 replacements at once', response: 'Failovers happen in parallel through the lease service, which only handles small CAS operations. Replacements are rate-limited per region (for example 500 concurrent copies), prioritized by fewest healthy replicas, and placed only in surviving zones using reserved capacity; zone anti-affinity is temporarily relaxed only if a cluster would otherwise stay at one replica.' },
+        { scenario: 'A bad engine version starts crashing in the first rollout wave', response: 'Health gates (crash loops, error rate, replication lag, p99 latency compared with a control cohort) breach, the rollout controller pauses automatically, and reverting means setting the desired version back. Waves are ordered so no two zones of a region upgrade at once.' },
+      ],
+      winsWhen: 'You run thousands of replicated clusters, need fast failover that survives control-plane outages, and want every fleet operation to be retryable and auditable.',
+      costs: 'A separate lease service and a fencing-aware engine are required. Level-triggered reconcilers are harder to reason about than step-by-step scripts, and observed state is always a few seconds stale.',
+    },
+    {
+      id: 'central-orchestrator',
+      name: 'Central failover orchestrator',
+      stance: 'alternative',
+      summary: 'A regional orchestrator in the control plane collects heartbeats from all hosts, decides when a primary is dead, fences it (stops the instance through its agent or revokes its network or storage access), promotes the best replica, and updates routing.',
+      flow: [
+        { title: 'Detect centrally', detail: 'The orchestrator marks a primary failed after several missed heartbeats and confirms from a second vantage point (for example, the replicas also lost contact).' },
+        { title: 'Fence, then promote', detail: 'It fences the old primary through out-of-band means, picks the most caught-up replica, promotes it, and updates the proxy.' },
+      ],
+      components: [
+        { name: 'Orchestrator', choice: 'A leader-elected service per region with a global view of hosts and zones', why: 'Can tell a zone-wide network problem from a single host failure and avoid thousands of unnecessary failovers.' },
+      ],
+      failures: [
+        { scenario: 'Orchestrator is down or partitioned from a zone', response: 'Primaries in that zone cannot be failed over until it recovers, so control-plane availability now bounds database availability.' },
+        { scenario: 'Fencing call fails during a partition', response: 'The orchestrator must not promote until fencing is confirmed, or it risks two primaries. Failover stalls instead.' },
+      ],
+      winsWhen: 'Clusters are two-node primary and standby pairs with no quorum, or the engine cannot self-fence on lease loss, and a highly available regional orchestrator is easier to build than per-cluster leases.',
+      costs: 'Failover depends on the control plane, the central detector adds its own timeout to the 30-second budget, and mass failures concentrate all decisions in one service.',
+    },
+  ],
+  followUpNotes: [
+    'API writes desired state with a generation; a reconciler places replicas with conditional capacity reservations and sends idempotent operations keyed by (cluster, generation, step). A crash is recovered by another reconciler re-deriving the next step from desired versus observed state, without duplicate instances.',
+    'Leases with epochs and self-fencing: the old primary stops writing before its lease expires, a replica can only take epoch + 1 after expiry, and replicas reject older epochs. Mention promoting only a replica with every semi-sync-acknowledged write, and why a heartbeat timeout alone is not enough.',
+    'Running databases keep serving, and failovers still happen because leadership lives in the data plane. What stops: creates, resizes, deletes, replacing dead replicas, rollouts and schema changes. A strong answer notes that clusters running with a lost replica accumulate risk while the control plane is down.',
+    'Rollouts as desired-state changes in waves (internal or canary clusters, then 1%, 10%, 50%, 100%), one zone at a time per region, inside customer maintenance windows, with automatic health gates against a control cohort. Within a cluster: upgrade replicas, do a planned switchover, then upgrade the old primary. Reverting is setting the desired version back.',
+    'The re-replication storm (about 1.3 PB) and capacity in the surviving zones break first, not failover. Rate-limit and prioritize replacements, keep reserved headroom per zone, and make sure the control plane itself is not deployed only in the failed zone.',
+  ],
+  pitfalls: [
+    'Putting failure detection and promotion in the control plane and then also promising that databases survive a control-plane outage.',
+    'Promoting a replica on a heartbeat timeout without fencing the old primary, creating two writable primaries during a partition.',
+    'Writing every heartbeat to the consensus store, turning the most critical store into the busiest one.',
+    'Rolling out a new version to all clusters, or all zones of a region, at once without automated health gates.',
+  ],
+};
+
+export default approach;

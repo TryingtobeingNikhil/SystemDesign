@@ -5,6 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="A free, open-source sketchbook for system design practice. Choose a question, draw your architecture, and explain your decisions." />
     <meta name="theme-color" content="#f9f6ef" />
+    <script>
+      // Apply the saved preference before any stylesheet or app code can paint the page.
+      (() => {
+        let preference = 'system';
+        try {
+          const saved = localStorage.getItem('sd-sketchbook:appearance');
+          if (saved === 'light' || saved === 'dark') preference = saved;
+        } catch { /* Follow the device when storage is unavailable. */ }
+        const theme = preference === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : preference;
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.themePreference = preference;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#1b1d18' : '#f9f6ef';
+      })();
+    </script>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <title>System Design Sketchbook</title>
   </head>

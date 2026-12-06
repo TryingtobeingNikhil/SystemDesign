@@ -1,0 +1,21 @@
+name: Bad or misleading link
+description: A reading link is broken, paywalled, off-topic, or labeled with the wrong depth or access.
+labels: [content, links]
+body:
+  - type: input
+    id: page
+    attributes: { label: Page, description: "Question or guide URL on Sketchbook, e.g. /questions/url-shortener" }
+    validations: { required: true }
+  - type: input
+    id: link
+    attributes: { label: The link, description: The URL that is wrong. }
+    validations: { required: true }
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What is wrong
+      options: [Broken or removed, Now paywalled or needs sign-up, Off-topic or low quality, Wrong depth label (e.g. background shown as walkthrough), Wrong access label, Other]
+    validations: { required: true }
+  - type: textarea
+    id: details
+    attributes: { label: Details, description: "Anything that helps us check it. A better replacement link is very welcome." }

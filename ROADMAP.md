@@ -1,25 +1,33 @@
 # Product and scaling plan
 
-**Goal:** Give anyone a question and a sheet of paper, real or digital. Practice means sketching and explaining. Reading the catalog, opening a board, printing, and exporting must stay free and account-free. Private drafts stay on the learner’s device by default.
+**Goal:** give anyone a problem and a sheet of paper, real or digital. Practice means sketching, crossing things out, and explaining a choice. Reading, drawing, printing, exporting and every guide stay free and account-free. Drafts stay on the learner's device by default.
 
-## Product milestones
+## Where things stand (v0.2)
+
+| Area | Status |
+| --- | --- |
+| Question bank | 55 of 55 ledger topics published as original questions with prompts, constraints, follow-ups, boards and print sheets. |
+| Worked approaches | 55 written with 60+ alternatives. Review status per approach is shown on each page and on `/coverage` (draft, checked against the checklist, expert). No approach is expert-reviewed yet. |
+| Reading | Every reference link audited (keep or drop with reason). Reading lists for all 55 with depth, access, review status and check date; gaps labeled. |
+| Company evidence | Catalog tags shown as unverified; dated candidate reports linked where found; unknown allowed. |
+| Learn | 12 original articles, 6 study paths, Reading Shelf, and 3 of about 40 planned Visual Guides. |
+| Practice log | Named attempts, import/export, timer, backups, beta draft migration, multi-tab notice. |
+| Delivery | Pre-rendered static routes, sitemap, GitHub Pages workflow. No public deployment verified yet. |
+
+## Next milestones
 
 | Milestone | Scope | Ready when |
 | --- | --- | --- |
-| **Starter workspace** | URL Shortener, Chat App, Hotel Booking. Search, filters, sort, direct links, blank Excalidraw, collapsible prompt, individually revealed follow-ups, worked examples, local drafts, editable export, and two-page print. | Drawing, navigation, restore, download, and print pass on the production build. |
-| **Public beta** | Publish the repository and static site; add prompt issue templates and test on real phones/tablets and with keyboard navigation. Observe five learners opening a prompt, starting a sketch without coaching, and resuming or exporting it. | People can start and return to a practice attempt without help. Collect feedback through repository issues or moderated sessions. |
-| **Starter library** | Grow to 10–15 reviewed prompts across storage, real time, transactions, queues, and reliability. Split content into one file per question; generate a lightweight manifest, validate schema and unique slugs, and keep filters shareable. Add an explicit import flow so an exported draft can be reopened here as well as in Excalidraw. | A contributor can add a prompt without editing the UI. A reviewer can check its technical trade-offs and print preview in one place. |
-| **Catalog parity** | Cover all 55 topic equivalents from the reference audit with original prompts, follow-ups, print sheets, resource status, and cross-navigation. Add skill tags and deeper worked designs by demand; include company metadata only where verifiable. | A coverage ledger accounts for every equivalent topic, including those without a full walkthrough. |
-| **Return practice** | Separate attempts, named snapshots, optional timer, and curated study paths. Explore offline access and explicit file-based backups. | People return to a question and need to preserve more than one approach. |
+| **Public launch** | Enable GitHub Pages (or another static host), set `SITE_URL`, verify every route on the live URL, test on real phones and tablets, and with a screen reader. | Five learners can open a prompt, sketch without coaching, reveal follow-ups, and resume or export a sketch. |
+| **Expert review** | Recruit practitioners to review worked approaches against the checklist, starting with payments, inventory, streams and storage. Record named reviewers. | Every approach is at least `checked`; the 15 most-visited are `expert`. |
+| **Visual Guides, module by module** | Publish the planned guides in `guides/curriculum.ts`, starting with Foundations (latency vs throughput, capacity estimates), Scaling (load balancing, CDNs), and Data (replication, sharding, transactions). | Each module has at least two published guides that link to practice questions. |
+| **Link health** | Scheduled link check that opens an issue for broken or redirected links; refresh `checked` dates quarterly. | No reading entry older than six months without a re-check. |
+| **Return practice** | Side-by-side compare of two attempts, optional offline support (service worker), and exporting an attempt with its question as a printable PDF. | Learners keep and compare more than one approach per question. |
 
-## Scale each part when it needs to grow
+## Scaling each part
 
-- **Traffic:** Static HTML, JS, and fonts can be hosted behind a CDN; no application servers or database to provision for anonymous readers. The board loads only on question workspace routes. Measure the initial page and editor separately on slower networks before adding features that make either heavier. Add a bundle budget and cache immutable hashed assets. Unhashed SDK font assets should be revalidated or versioned when upgrading the editor.
-- **Discoverability:** Hash routes work on basic static hosts today. For search-engine indexing of individual questions and social preview metadata, generate normal, pre-rendered routes from the same content manifest and keep existing hash links working.
-- **Content:** Keep prompts independent from UI. Move from the typed starter list to one reviewed, schema-validated record per question; index only titles, summaries, difficulty, and skill tags on the catalog. Load full examples and any larger diagram assets by slug. Introduce an index library only if users struggle to find relevant prompts with simple text search and facets.
-- **Local drafts:** The storage key is versioned and scoped by question. `localStorage` is adequate for small boards, but quota, origin changes, multiple tabs, and large attached images can matter. Before adding practice history or uploads, put autosave behind an async adapter, migrate existing drafts to IndexedDB, and test old schema recovery and quota errors. Add export/import and multi-tab conflict handling before offering guarantees about durable drafts.
-- **Sharing:** Start with deep links to public prompts and explicit file export. If learners request hosted sharing, design it as an optional, explicit upload with expiring links, deletion controls, and rate limits. Keep that service separate from the static app so the core stays self-hostable and requires no login. An open-source install should work without it.
-
-## Early release checks
-
-Check an ordinary desktop viewport, a narrow touch viewport, keyboard use of the prompt controls, all print layouts, draft recoverability after routing/reload, and whether the homepage avoids downloading the editor. Prefer feedback on “Did you sketch and explain a choice?” over sign-up or page-view counts.
+- **Traffic:** static HTML, JS and fonts behind a CDN; no servers or database. Catalog and article pages ship a small manifest and lazy-load prompts, approaches, reading and guides per slug. The editor loads only on board routes. Keep an eye on the main bundle and the editor chunk separately.
+- **Discoverability:** every question, guide step and article is pre-rendered with its own title and description, plus a sitemap when `SITE_URL` is set. Old hash links redirect.
+- **Content:** one record per question, approach, guide and article; reusable resource records; schema validation and the coverage ledger run in CI. Contributors never touch UI code to add content.
+- **Local drafts:** IndexedDB with a localStorage fallback, versioned keys, and a one-time migration from the beta keys (left in place). Backups are explicit files. Multi-tab edits show a notice rather than silently overwriting.
+- **Sharing:** deep links and file export today. If hosted sharing is ever added, make it optional, explicit, expiring and deletable, in a separate service, so the core stays self-hostable with no login.
